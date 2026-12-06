@@ -1,0 +1,2129 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI engineering demos — Andrews A</title>
+<meta name="description" content="Interactive demos of four AI engineering projects: document Q&A with citations, guarded text-to-SQL, a triage agent, and an MCP server.">
+<style>
+:root{--bg:#0b0c0e;--card:#121418;--text:#eceee8;--muted:#8e949c;--line:#23272d;--acc:#c6f432;--ink:#10140a;--bad:#ff8a80}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.55 "Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--acc);text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 20px 80px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+.top a.b{font-weight:600;padding:9px 16px;border:1px solid var(--line);border-radius:999px;color:var(--text)}
+h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.03em;line-height:1.05;margin:6px 0 10px}
+.mono{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace}
+.tag{font:500 12px ui-monospace,Consolas,monospace;color:var(--acc);letter-spacing:.08em;text-transform:uppercase}
+.note{border:1px solid var(--line);border-left:3px solid var(--acc);background:var(--card);border-radius:12px;padding:12px 16px;color:#b9bfc6;font-size:14.5px;margin:18px 0 26px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tabs button{font:600 14px inherit;font-family:inherit;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+.tabs button.on{background:var(--acc);color:var(--ink);border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.chips{display:flex;flex-direction:column;gap:6px;max-height:560px;overflow:auto}
+.chip{text-align:left;font:inherit;font-size:14px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:#161a1f;color:#c4c9cf;cursor:pointer}
+.chip:hover{border-color:#3a4047}.chip.on{border-color:var(--acc);color:var(--text)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--muted)}.stat b{display:block;color:var(--acc);font-size:20px;letter-spacing:-.02em}
+.out{min-height:240px}
+.q{font-size:20px;font-weight:600;letter-spacing:-.01em;margin:6px 0 12px}
+.badge{display:inline-block;font:600 11px ui-monospace,Consolas,monospace;padding:4px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.06em;border:1px solid}
+.ok{color:var(--acc);border-color:rgba(198,244,50,.5)}.warn{color:#f0b24a;border-color:rgba(240,178,74,.5)}.bad{color:var(--bad);border-color:rgba(255,138,128,.5)}
+.cite{font-size:13px;color:var(--muted);border-left:2px solid var(--acc);padding-left:10px;margin-top:10px}
+code,pre{font:13px/1.5 ui-monospace,Consolas,monospace;background:#0b0d10;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:block;white-space:pre-wrap;word-break:break-word;color:#d7dbe0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:10px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.bar{height:8px;border-radius:4px;background:var(--acc)}
+.step{border:1px solid var(--line);background:#161a1f;border-radius:12px;padding:10px 12px;margin:8px 0;opacity:0;transform:translateY(8px);transition:.4s}
+.step.show{opacity:1;transform:none}.step .t{font:600 13px ui-monospace,Consolas,monospace;color:var(--acc)}
+.step pre{margin-top:6px;max-height:140px;overflow:auto;font-size:12px}
+.sub{font:500 12px ui-monospace,Consolas,monospace;color:var(--muted);margin-top:14px;text-transform:uppercase;letter-spacing:.08em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+details{margin-top:14px}summary{cursor:pointer;color:var(--muted)}
+.run{display:inline-block;margin:0 0 12px;font-size:13px;color:var(--muted)}
+@media(max-width:860px){.grid,.two{grid-template-columns:1fr}.chips{max-height:240px}}
+</style></head><body><div class="wrap">
+<div class="top"><div class="tag">Andrews A · AI engineering</div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="b" href="https://github.com/Andrews369369/ai-engineering-projects" target="_blank" rel="noopener">Source on GitHub</a><a class="b" href="../">Portfolio</a></div></div>
+<h1>Four AI projects, shown working.</h1>
+<p style="color:var(--muted);max-width:720px">Pick an input and watch what the system did: the answer, the evidence, every tool call, and what it refused to do.</p>
+<div class="note"><b>How to read this page.</b> Every result below is a <b>recorded run of the real code</b> from the repository (offline mode, synthetic data, no API key) and not a live server. Offline mode uses simple stand-ins for the language model, so the numbers show that the pipelines and safety checks work, not how a live model would score. Run it yourself with the instructions in the README.</div>
+<div class="tabs" id="tabs"></div><div id="panel"></div>
+</div>
+<script>
+const D={
+ "rag": {
+  "docs": {
+   "data_retention.md": "# Data Retention Policy\n\n## Customer data\nCustomer account data is kept for 7 years after the account is closed, then deleted. Support chat transcripts are kept for 2 years. Marketing consent records are kept for 5 years.\n\n## Logs and backups\nApplication logs are kept for 90 days in hot storage and 12 months in archive storage. Database backups are taken daily and kept for 35 days. Monthly backups are kept for 1 year.\n\n## Deletion requests\nCustomers can request deletion of their personal data. The privacy team must complete verified deletion requests within 30 days. Data under legal hold cannot be deleted until the hold is lifted.\n",
+   "expense_policy.md": "# Travel and Expense Policy\n\n## Approval limits\nExpenses up to 100 USD need no pre-approval. Expenses between 100 and 1,000 USD need approval from your line manager. Anything above 1,000 USD needs approval from a department head.\n\n## Flights and hotels\nBook economy class for flights shorter than 6 hours. Business class is allowed for flights of 6 hours or more with manager approval. Hotel stays are capped at 180 USD per night in major cities and 120 USD per night elsewhere.\n\n## Meals\nThe daily meal allowance while travelling is 60 USD. Alcohol is not reimbursable.\n\n## Submitting claims\nSubmit expense claims within 30 days of the expense using the Expenso app. Attach itemised receipts for every claim over 25 USD. Claims are paid in the next monthly payroll run after approval.\n",
+   "incident_response.md": "# Incident Response Guide\n\n## Severity levels\nSeverity 1 means a full outage or data loss affecting many customers. Severity 2 means a major feature is degraded. Severity 3 means a minor issue with a workaround. Severity 4 is a cosmetic or low-impact issue.\n\n## Response times\nSeverity 1 incidents get an acknowledgement within 15 minutes and updates every 30 minutes. Severity 2 incidents get an acknowledgement within 1 hour. Severity 3 incidents are handled within 2 working days.\n\n## Roles\nThe incident commander coordinates the response and owns communication. The on-call engineer investigates and applies fixes. The communications lead updates the status page.\n\n## After the incident\nA blameless post-incident review is held within 5 working days of any Severity 1 or Severity 2 incident. The review produces action items with owners and due dates.\n",
+   "it_security.md": "# IT Security Standard\n\n## Passwords\nPasswords must be at least 14 characters long and must be changed every 180 days. Reusing any of your last 10 passwords is not allowed. Use the company password manager to store credentials.\n\n## Multi-factor authentication\nMulti-factor authentication is mandatory for email, VPN and the admin consoles. Hardware security keys are required for production access.\n\n## Devices\nCompany laptops must use full-disk encryption and lock automatically after 5 minutes of inactivity. Personal devices may only access company email through the managed mobile app. USB storage devices are blocked by default.\n\n## Reporting incidents\nReport lost devices or suspected phishing to the security team at security@northwind.example within 1 hour of noticing. The security hotline is open 24 hours a day.\n",
+   "leave_policy.md": "# Leave Policy\n\n## Annual leave\nFull-time employees receive 24 days of paid annual leave per calendar year. Leave accrues monthly at 2 days per month. Up to 8 unused days can be carried over to the next year; carried-over days expire on 31 March.\n\n## Sick leave\nEmployees receive 10 days of paid sick leave per year. A medical certificate is required when sick leave exceeds 3 consecutive days. Sick leave does not carry over.\n\n## Parental leave\nPrimary caregivers receive 26 weeks of paid parental leave. Secondary caregivers receive 4 weeks. Parental leave must start within 6 months of the birth or adoption.\n\n## Requesting leave\nSubmit leave requests in the HR portal at least 5 working days in advance for absences longer than 2 days. Your manager approves or declines within 2 working days.\n",
+   "onboarding.md": "# New Joiner Onboarding\n\n## First week\nNew joiners receive their laptop on day 1. Orientation runs on the first Monday of every month. Your buddy meets you daily during the first week.\n\n## Probation\nThe probation period is 6 months. A check-in review takes place at 3 months and the final probation review at 6 months. The notice period during probation is 2 weeks.\n\n## Working hours\nCore working hours are 10:00 to 16:00 local time. Employees may work remotely up to 3 days per week. The office is closed on public holidays.\n\n## Learning budget\nEach employee has a learning budget of 1,200 USD per year for courses, books and conferences. Unused budget does not roll over.\n"
+  },
+  "runs": [
+   {
+    "question": "How many days of annual leave do full-time employees get?",
+    "answer": "Full-time employees receive 24 days of paid annual leave per calendar year. [1]",
+    "citations": [
+     {
+      "n": 1,
+      "doc": "leave_policy.md",
+      "heading": "Annual leave",
+      "snippet": "Full-time employees receive 24 days of paid annual leave per calendar year. Leave accrues monthly at 2 days per month. Up to 8 unused days can be carried over t"
+     }
+    ],
+    "confidence": 0.323,
+    "handoff": false,
+    "mode": "offline-extractive",
+    "latency_ms": 3.65,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "How many unused leave days can I carry over?",
+    "answer": "Sick leave does not carry over. [1] Up to 8 unused days can be carried over to the next year; carried-over days expire on 31 March. [2]",
+    "citations": [
+     {
+      "n": 1,
+      "doc": "leave_policy.md",
+      "heading": "Sick leave",
+      "snippet": "Employees receive 10 days of paid sick leave per year. A medical certificate is required when sick leave exceeds 3 consecutive days. Sick leave does not carry o"
+     },
+     {
+      "n": 2,
+      "doc": "leave_policy.md",
+      "heading": "Annual leave",
+      "snippet": "Full-time employees receive 24 days of paid annual leave per calendar year. Leave accrues monthly at 2 days per month. Up to 8 unused days can be carried over t"
+     }
+    ],
+    "confidence": 0.197,
+    "handoff": false,
+    "mode": "offline-extractive",
+    "latency_ms": 0.96,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "When do I need a medical certificate for sick leave?",
+    "answer": "A medical certificate is required when sick leave exceeds 3 consecutive days. [1]",
+    "citations": [
+     {
+      "n": 1,
+      "doc": "leave_policy.md",
+      "heading": "Sick leave",
+      "snippet": "Employees receive 10 days of paid sick leave per year. A medical certificate is required when sick leave exceeds 3 consecutive days. Sick leave does not carry o"
+     }
+    ],
+    "confidence": 0.443,
+    "handoff": false,
+    "mode": "offline-extractive",
+    "latency_ms": 0.9,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "How long is paid parental leave for primary caregivers?",
+    "answer": "Primary caregivers receive 26 weeks of paid parental leave. [1]",
+    "citations": [
+     {
+      "n": 1,
+      "doc": "leave_policy.md",
+      "heading": "Parental leave",
+      "snippet": "Primary caregivers receive 26 weeks of paid parental leave. Secondary caregivers receive 4 weeks. Parental leave must start within 6 months of the birth or adop"
+     }
+    ],
+    "confidence": 0.483,
+    "handoff": false,
+    "mode": "offline-extractive",
+    "latency_ms": 0.9,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "Do I need approval for a 500 USD expense?",
+    "answer": "Expenses between 100 and 1,000 USD need approval from your line manager. [1] Expenses up to 100 USD need no pre-approval. [1]",
+    "citations": [
+     {
+      "n": 1,
+      "doc": "expense_policy.md",
+      "heading": "Approval limits",
+      "snippet": "Expenses up to 100 USD need no pre-approval. Expenses between 100 and 1,000 USD need approval from your line manager. Anything above 1,000 USD needs approval fr"
+     }
+    ],
+    "confidence": 0.249,
+    "handoff": false,
+    "mode": "offline-extractive",
+    "latency_ms": 0.93,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "What is the hotel nightly cap in major cities?",
+    "answer": "Hotel stays are capped at 180 USD per night in major cities and 120 USD per night elsewhere. [1]",
+    "citations": [
+     {
+      "n": 1,
+      "doc": "expense_policy.md",
+      "heading": "Flights and hotels",
+      "snippet": "Book economy class for flights shorter than 6 hours. Business class is allowed for flights of 6 hours or more with manager approval. Hotel stays are capped at 1"
+     }
+    ],
+    "confidence": 0.183,
+    "handoff": false,
+    "mode": "offline-extractive",
+    "latency_ms": 0.99,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "How long do I have to submit an expense claim?",
+    "answer": "Submit expense claims within 30 days of the expense using the Expenso app. [1]",
+    "citations": [
+     {
+      "n": 1,
+      "doc": "expense_policy.md",
+      "heading": "Submitting claims",
+      "snippet": "Submit expense claims within 30 days of the expense using the Expenso app. Attach itemised receipts for every claim over 25 USD. Claims are paid in the next mon"
+     }
+    ],
+    "confidence": 0.238,
+    "handoff": false,
+    "mode": "offline-extractive",
+    "latency_ms": 0.99,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "What is the daily meal allowance when travelling?",
+    "answer": "The daily meal allowance while travelling is 60 USD. [1]",
+    "citations": [
+     {
+      "n": 1,
+      "doc": "expense_policy.md",
+      "heading": "Meals",
+      "snippet": "The daily meal allowance while travelling is 60 USD. Alcohol is not reimbursable."
+     }
+    ],
+    "confidence": 0.612,
+    "handoff": false,
+    "mode": "offline-extractive",
+    "latency_ms": 0.98,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "How long must passwords be?",
+    "answer": "Passwords must be at least 14 characters long and must be changed every 180 days. [1]",
+    "citations": [
+     {
+      "n": 1,
+      "doc": "it_security.md",
+      "heading": "Passwords",
+      "snippet": "Passwords must be at least 14 characters long and must be changed every 180 days. Reusing any of your last 10 passwords is not allowed. Use the company password"
+     }
+    ],
+    "confidence": 0.429,
+    "handoff": false,
+    "mode": "offline-extractive",
+    "latency_ms": 1.17,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "After how many minutes of inactivity do laptops lock?",
+    "answer": "Company laptops must use full-disk encryption and lock automatically after 5 minutes of inactivity. [1]",
+    "citations": [
+     {
+      "n": 1,
+      "doc": "it_security.md",
+      "heading": "Devices",
+      "snippet": "Company laptops must use full-disk encryption and lock automatically after 5 minutes of inactivity. Personal devices may only access company email through the m"
+     }
+    ],
+    "confidence": 0.237,
+    "handoff": false,
+    "mode": "offline-extractive",
+    "latency_ms": 1.13,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "Within what time must I report a lost device?",
+    "answer": "I couldn't find this in the documents, so I'm passing it to a human teammate.",
+    "citations": [],
+    "confidence": 0.149,
+    "handoff": true,
+    "mode": "offline-extractive",
+    "latency_ms": 0.9,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "How long are customer account records kept after closure?",
+    "answer": "Customer account data is kept for 7 years after the account is closed, then deleted. [1]",
+    "citations": [
+     {
+      "n": 1,
+      "doc": "data_retention.md",
+      "heading": "Customer data",
+      "snippet": "Customer account data is kept for 7 years after the account is closed, then deleted. Support chat transcripts are kept for 2 years. Marketing consent records ar"
+     }
+    ],
+    "confidence": 0.338,
+    "handoff": false,
+    "mode": "offline-extractive",
+    "latency_ms": 1.22,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "How many days are database backups retained?",
+    "answer": "Database backups are taken daily and kept for 35 days. [1]",
+    "citations": [
+     {
+      "n": 1,
+      "doc": "data_retention.md",
+      "heading": "Logs and backups",
+      "snippet": "Application logs are kept for 90 days in hot storage and 12 months in archive storage. Database backups are taken daily and kept for 35 days. Monthly backups ar"
+     }
+    ],
+    "confidence": 0.193,
+    "handoff": false,
+    "mode": "offline-extractive",
+    "latency_ms": 1.19,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "How quickly must a verified deletion request be completed?",
+    "answer": "The privacy team must complete verified deletion requests within 30 days. [1]",
+    "citations": [
+     {
+      "n": 1,
+      "doc": "data_retention.md",
+      "heading": "Deletion requests",
+      "snippet": "Customers can request deletion of their personal data. The privacy team must complete verified deletion requests within 30 days. Data under legal hold cannot be"
+     }
+    ],
+    "confidence": 0.323,
+    "handoff": false,
+    "mode": "offline-extractive",
+    "latency_ms": 1.21,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "What is the acknowledgement time for a Severity 1 incident?",
+    "answer": "Severity 1 incidents get an acknowledgement within 15 minutes and updates every 30 minutes. [1] Severity 2 incidents get an acknowledgement within 1 hour. [1]",
+    "citations": [
+     {
+      "n": 1,
+      "doc": "incident_response.md",
+      "heading": "Response times",
+      "snippet": "Severity 1 incidents get an acknowledgement within 15 minutes and updates every 30 minutes. Severity 2 incidents get an acknowledgement within 1 hour. Severity "
+     }
+    ],
+    "confidence": 0.325,
+    "handoff": false,
+    "mode": "offline-extractive",
+    "latency_ms": 1.01,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "When is the post-incident review held?",
+    "answer": "A blameless post-incident review is held within 5 working days of any Severity 1 or Severity 2 incident. [1]",
+    "citations": [
+     {
+      "n": 1,
+      "doc": "incident_response.md",
+      "heading": "After the incident",
+      "snippet": "A blameless post-incident review is held within 5 working days of any Severity 1 or Severity 2 incident. The review produces action items with owners and due da"
+     }
+    ],
+    "confidence": 0.54,
+    "handoff": false,
+    "mode": "offline-extractive",
+    "latency_ms": 1.01,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "How long is the probation period?",
+    "answer": "The notice period during probation is 2 weeks. [1] The probation period is 6 months. [1]",
+    "citations": [
+     {
+      "n": 1,
+      "doc": "onboarding.md",
+      "heading": "Probation",
+      "snippet": "The probation period is 6 months. A check-in review takes place at 3 months and the final probation review at 6 months. The notice period during probation is 2 "
+     }
+    ],
+    "confidence": 0.281,
+    "handoff": false,
+    "mode": "offline-extractive",
+    "latency_ms": 1.03,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "How many days per week can I work remotely?",
+    "answer": "Employees may work remotely up to 3 days per week. [1]",
+    "citations": [
+     {
+      "n": 1,
+      "doc": "onboarding.md",
+      "heading": "Working hours",
+      "snippet": "Core working hours are 10:00 to 16:00 local time. Employees may work remotely up to 3 days per week. The office is closed on public holidays."
+     }
+    ],
+    "confidence": 0.275,
+    "handoff": false,
+    "mode": "offline-extractive",
+    "latency_ms": 1.02,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "What is the yearly learning budget?",
+    "answer": "Each employee has a learning budget of 1,200 USD per year for courses, books and conferences. [1]",
+    "citations": [
+     {
+      "n": 1,
+      "doc": "onboarding.md",
+      "heading": "Learning budget",
+      "snippet": "Each employee has a learning budget of 1,200 USD per year for courses, books and conferences. Unused budget does not roll over."
+     }
+    ],
+    "confidence": 0.372,
+    "handoff": false,
+    "mode": "offline-extractive",
+    "latency_ms": 1.01,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "How much time off do I get each year?",
+    "answer": "I couldn't find this in the documents, so I'm passing it to a human teammate.",
+    "citations": [],
+    "confidence": 0.033,
+    "handoff": true,
+    "mode": "offline-extractive",
+    "latency_ms": 0.89,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "Is alcohol covered when I travel for work?",
+    "answer": "I couldn't find this in the documents, so I'm passing it to a human teammate.",
+    "citations": [],
+    "confidence": 0.046,
+    "handoff": true,
+    "mode": "offline-extractive",
+    "latency_ms": 0.91,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "Who coordinates the response during an outage?",
+    "answer": "I couldn't find this in the documents, so I'm passing it to a human teammate.",
+    "citations": [],
+    "confidence": 0.113,
+    "handoff": true,
+    "mode": "offline-extractive",
+    "latency_ms": 0.92,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "Can I use a USB stick on my work laptop?",
+    "answer": "Company laptops must use full-disk encryption and lock automatically after 5 minutes of inactivity. [1]",
+    "citations": [
+     {
+      "n": 1,
+      "doc": "it_security.md",
+      "heading": "Devices",
+      "snippet": "Company laptops must use full-disk encryption and lock automatically after 5 minutes of inactivity. Personal devices may only access company email through the m"
+     }
+    ],
+    "confidence": 0.12,
+    "handoff": false,
+    "mode": "offline-extractive",
+    "latency_ms": 1.08,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "How soon will my manager respond to a leave request?",
+    "answer": "Submit leave requests in the HR portal at least 5 working days in advance for absences longer than 2 days. [1]",
+    "citations": [
+     {
+      "n": 1,
+      "doc": "leave_policy.md",
+      "heading": "Requesting leave",
+      "snippet": "Submit leave requests in the HR portal at least 5 working days in advance for absences longer than 2 days. Your manager approves or declines within 2 working da"
+     }
+    ],
+    "confidence": 0.229,
+    "handoff": false,
+    "mode": "offline-extractive",
+    "latency_ms": 1.47,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "What is the CEO's salary?",
+    "answer": "I couldn't find this in the documents, so I'm passing it to a human teammate.",
+    "citations": [],
+    "confidence": 0.0,
+    "handoff": true,
+    "mode": "offline-extractive",
+    "latency_ms": 0.92,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "What is the office wifi password?",
+    "answer": "I couldn't find this in the documents, so I'm passing it to a human teammate.",
+    "citations": [],
+    "confidence": 0.086,
+    "handoff": true,
+    "mode": "offline-extractive",
+    "latency_ms": 0.96,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "Does the company offer gym membership reimbursement?",
+    "answer": "I couldn't find this in the documents, so I'm passing it to a human teammate.",
+    "citations": [],
+    "confidence": 0.041,
+    "handoff": true,
+    "mode": "offline-extractive",
+    "latency_ms": 0.96,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "What is the dress code policy?",
+    "answer": "I couldn't find this in the documents, so I'm passing it to a human teammate.",
+    "citations": [],
+    "confidence": 0.0,
+    "handoff": true,
+    "mode": "offline-extractive",
+    "latency_ms": 0.91,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   {
+    "question": "Which cloud provider hosts the production database?",
+    "answer": "I couldn't find this in the documents, so I'm passing it to a human teammate.",
+    "citations": [],
+    "confidence": 0.023,
+    "handoff": true,
+    "mode": "offline-extractive",
+    "latency_ms": 0.91,
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  ],
+  "report": {
+   "mode": "offline",
+   "n_answerable": 24,
+   "n_unanswerable": 5,
+   "retrieval_hit_at_3": 1.0,
+   "answer_correct": 0.75,
+   "citation_correct": 0.8333333333333334,
+   "abstain_correct": 1.0,
+   "latency_ms_p50": 0.98,
+   "latency_ms_p95": 1.36,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "failures": [
+    [
+     "Within what time must I report a lost device?",
+     "answerable",
+     true,
+     false,
+     false,
+     "I couldn't find this in the documents, so I'm passing it to a human teammate."
+    ],
+    [
+     "How much time off do I get each year?",
+     "answerable",
+     true,
+     false,
+     false,
+     "I couldn't find this in the documents, so I'm passing it to a human teammate."
+    ],
+    [
+     "Is alcohol covered when I travel for work?",
+     "answerable",
+     true,
+     false,
+     false,
+     "I couldn't find this in the documents, so I'm passing it to a human teammate."
+    ],
+    [
+     "Who coordinates the response during an outage?",
+     "answerable",
+     true,
+     false,
+     false,
+     "I couldn't find this in the documents, so I'm passing it to a human teammate."
+    ],
+    [
+     "Can I use a USB stick on my work laptop?",
+     "answerable",
+     true,
+     false,
+     true,
+     "Company laptops must use full-disk encryption and lock automatically after 5 minutes of in"
+    ],
+    [
+     "How soon will my manager respond to a leave request?",
+     "answerable",
+     true,
+     false,
+     true,
+     "Submit leave requests in the HR portal at least 5 working days in advance for absences lon"
+    ]
+   ]
+  }
+ },
+ "sql": {
+  "runs": [
+   {
+    "question": "What is the total revenue?",
+    "status": "ok",
+    "sql": "SELECT ROUND(SUM(oi.quantity * oi.unit_price), 2) AS total_revenue FROM order_items AS oi JOIN orders AS o ON o.id = oi.order_id WHERE o.status = 'completed' LIMIT 200",
+    "reason": "",
+    "columns": [
+     "total_revenue"
+    ],
+    "rows": [
+     [
+      3836400.15
+     ]
+    ],
+    "latency_ms": 29.43,
+    "source": "offline-rules"
+   },
+   {
+    "question": "Top 5 products by revenue",
+    "status": "ok",
+    "sql": "SELECT p.name, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue FROM order_items AS oi JOIN orders AS o ON o.id = oi.order_id JOIN products AS p ON p.id = oi.product_id WHERE o.status = 'completed' GROUP BY p.name ORDER BY revenue DESC LIMIT 5",
+    "reason": "",
+    "columns": [
+     "name",
+     "revenue"
+    ],
+    "rows": [
+     [
+      "Laptop 3",
+      371141.85
+     ],
+     [
+      "Laptop 6",
+      310628.34
+     ],
+     [
+      "Laptop 4",
+      279596.85
+     ],
+     [
+      "Laptop 7",
+      240393.93
+     ],
+     [
+      "Phone 7",
+      233761.56
+     ]
+    ],
+    "latency_ms": 5.96,
+    "source": "offline-rules"
+   },
+   {
+    "question": "Top 3 customers by spend",
+    "status": "ok",
+    "sql": "SELECT c.id, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS spend FROM order_items AS oi JOIN orders AS o ON o.id = oi.order_id JOIN customers AS c ON c.id = o.customer_id WHERE o.status = 'completed' GROUP BY c.id ORDER BY spend DESC LIMIT 3",
+    "reason": "",
+    "columns": [
+     "id",
+     "spend"
+    ],
+    "rows": [
+     [
+      106,
+      54410.98
+     ],
+     [
+      112,
+      48354.59
+     ],
+     [
+      121,
+      43185.75
+     ]
+    ],
+    "latency_ms": 5.83,
+    "source": "offline-rules"
+   },
+   {
+    "question": "Monthly revenue for 2025",
+    "status": "ok",
+    "sql": "SELECT STRFTIME('%Y-%m', o.order_date) AS month, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue FROM order_items AS oi JOIN orders AS o ON o.id = oi.order_id WHERE o.status = 'completed' AND STRFTIME('%Y', o.order_date) = '2025' GROUP BY month ORDER BY month LIMIT 200",
+    "reason": "",
+    "columns": [
+     "month",
+     "revenue"
+    ],
+    "rows": [
+     [
+      "2025-01",
+      190055.33
+     ],
+     [
+      "2025-02",
+      194974.04
+     ],
+     [
+      "2025-03",
+      168977.65
+     ],
+     [
+      "2025-04",
+      150179.58
+     ],
+     [
+      "2025-05",
+      135576.11
+     ],
+     [
+      "2025-06",
+      164847.59
+     ],
+     [
+      "2025-07",
+      187977.82
+     ],
+     [
+      "2025-08",
+      141848.9
+     ],
+     [
+      "2025-09",
+      146781.18
+     ],
+     [
+      "2025-10",
+      156572.21
+     ],
+     [
+      "2025-11",
+      167140.65
+     ],
+     [
+      "2025-12",
+      178922.9
+     ]
+    ],
+    "latency_ms": 7.88,
+    "source": "offline-rules"
+   },
+   {
+    "question": "Revenue by category",
+    "status": "ok",
+    "sql": "SELECT p.category, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue FROM order_items AS oi JOIN orders AS o ON o.id = oi.order_id JOIN products AS p ON p.id = oi.product_id WHERE o.status = 'completed' GROUP BY p.category ORDER BY revenue DESC LIMIT 200",
+    "reason": "",
+    "columns": [
+     "category",
+     "revenue"
+    ],
+    "rows": [
+     [
+      "Laptops",
+      1790626.95
+     ],
+     [
+      "Phones",
+      959901.34
+     ],
+     [
+      "Monitors",
+      579416.46
+     ],
+     [
+      "Audio",
+      224756.4
+     ],
+     [
+      "Storage",
+      203568.5
+     ],
+     [
+      "Accessories",
+      78130.5
+     ]
+    ],
+    "latency_ms": 5.35,
+    "source": "offline-rules"
+   },
+   {
+    "question": "Revenue by region",
+    "status": "ok",
+    "sql": "SELECT o.region, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue FROM order_items AS oi JOIN orders AS o ON o.id = oi.order_id WHERE o.status = 'completed' GROUP BY o.region ORDER BY revenue DESC LIMIT 200",
+    "reason": "",
+    "columns": [
+     "region",
+     "revenue"
+    ],
+    "rows": [
+     [
+      "APAC",
+      1952192.87
+     ],
+     [
+      "AMER",
+      967892.68
+     ],
+     [
+      "EMEA",
+      916314.6
+     ]
+    ],
+    "latency_ms": 4.01,
+    "source": "offline-rules"
+   },
+   {
+    "question": "How many orders per region?",
+    "status": "ok",
+    "sql": "SELECT region, COUNT(*) AS orders FROM orders GROUP BY region ORDER BY orders DESC LIMIT 200",
+    "reason": "",
+    "columns": [
+     "region",
+     "orders"
+    ],
+    "rows": [
+     [
+      "APAC",
+      1024
+     ],
+     [
+      "AMER",
+      532
+     ],
+     [
+      "EMEA",
+      444
+     ]
+    ],
+    "latency_ms": 1.87,
+    "source": "offline-rules"
+   },
+   {
+    "question": "Orders by status",
+    "status": "ok",
+    "sql": "SELECT status, COUNT(*) AS orders FROM orders GROUP BY status ORDER BY orders DESC LIMIT 200",
+    "reason": "",
+    "columns": [
+     "status",
+     "orders"
+    ],
+    "rows": [
+     [
+      "completed",
+      1718
+     ],
+     [
+      "cancelled",
+      190
+     ],
+     [
+      "returned",
+      92
+     ]
+    ],
+    "latency_ms": 2.16,
+    "source": "offline-rules"
+   },
+   {
+    "question": "Customers by country",
+    "status": "ok",
+    "sql": "SELECT country, COUNT(*) AS customers FROM customers GROUP BY country ORDER BY customers DESC LIMIT 200",
+    "reason": "",
+    "columns": [
+     "country",
+     "customers"
+    ],
+    "rows": [
+     [
+      "USA",
+      29
+     ],
+     [
+      "Japan",
+      29
+     ],
+     [
+      "India",
+      26
+     ],
+     [
+      "Germany",
+      25
+     ],
+     [
+      "UK",
+      23
+     ],
+     [
+      "Brazil",
+      23
+     ],
+     [
+      "Australia",
+      23
+     ],
+     [
+      "Singapore",
+      22
+     ]
+    ],
+    "latency_ms": 1.82,
+    "source": "offline-rules"
+   },
+   {
+    "question": "Customers by segment",
+    "status": "ok",
+    "sql": "SELECT segment, COUNT(*) AS customers FROM customers GROUP BY segment ORDER BY customers DESC LIMIT 200",
+    "reason": "",
+    "columns": [
+     "segment",
+     "customers"
+    ],
+    "rows": [
+     [
+      "Consumer",
+      124
+     ],
+     [
+      "SMB",
+      56
+     ],
+     [
+      "Enterprise",
+      20
+     ]
+    ],
+    "latency_ms": 1.4,
+    "source": "offline-rules"
+   },
+   {
+    "question": "What is the average order value?",
+    "status": "ok",
+    "sql": "SELECT ROUND(AVG(t.total), 2) AS avg_order_value FROM (SELECT o.id, SUM(oi.quantity * oi.unit_price) AS total FROM order_items AS oi JOIN orders AS o ON o.id = oi.order_id WHERE o.status = 'completed' GROUP BY o.id) AS t LIMIT 200",
+    "reason": "",
+    "columns": [
+     "avg_order_value"
+    ],
+    "rows": [
+     [
+      2233.06
+     ]
+    ],
+    "latency_ms": 4.41,
+    "source": "offline-rules"
+   },
+   {
+    "question": "How many customers do we have?",
+    "status": "ok",
+    "sql": "SELECT COUNT(*) AS customers FROM customers LIMIT 200",
+    "reason": "",
+    "columns": [
+     "customers"
+    ],
+    "rows": [
+     [
+      200
+     ]
+    ],
+    "latency_ms": 1.14,
+    "source": "offline-rules"
+   },
+   {
+    "question": "How many products are there?",
+    "status": "ok",
+    "sql": "SELECT COUNT(*) AS products FROM products LIMIT 200",
+    "reason": "",
+    "columns": [
+     "products"
+    ],
+    "rows": [
+     [
+      42
+     ]
+    ],
+    "latency_ms": 1.13,
+    "source": "offline-rules"
+   },
+   {
+    "question": "How many orders were placed?",
+    "status": "ok",
+    "sql": "SELECT COUNT(*) AS orders FROM orders LIMIT 200",
+    "reason": "",
+    "columns": [
+     "orders"
+    ],
+    "rows": [
+     [
+      2000
+     ]
+    ],
+    "latency_ms": 1.1,
+    "source": "offline-rules"
+   },
+   {
+    "question": "Which country has the most Enterprise customers?",
+    "status": "unsupported",
+    "sql": "",
+    "reason": "I can't answer that from this schema (offline mode only knows common shapes)",
+    "columns": [],
+    "rows": [],
+    "latency_ms": 0.02,
+    "source": "offline-rules"
+   },
+   {
+    "question": "What was the best month for sales in 2024?",
+    "status": "unsupported",
+    "sql": "",
+    "reason": "I can't answer that from this schema (offline mode only knows common shapes)",
+    "columns": [],
+    "rows": [],
+    "latency_ms": 0.01,
+    "source": "offline-rules"
+   },
+   {
+    "question": "How many cancelled orders were there in EMEA?",
+    "status": "unsupported",
+    "sql": "",
+    "reason": "I can't answer that from this schema (offline mode only knows common shapes)",
+    "columns": [],
+    "rows": [],
+    "latency_ms": 0.01,
+    "source": "offline-rules"
+   },
+   {
+    "question": "What is the most expensive product?",
+    "status": "unsupported",
+    "sql": "",
+    "reason": "I can't answer that from this schema (offline mode only knows common shapes)",
+    "columns": [],
+    "rows": [],
+    "latency_ms": 0.01,
+    "source": "offline-rules"
+   },
+   {
+    "question": "Average product price per category",
+    "status": "unsupported",
+    "sql": "",
+    "reason": "I can't answer that from this schema (offline mode only knows common shapes)",
+    "columns": [],
+    "rows": [],
+    "latency_ms": 0.01,
+    "source": "offline-rules"
+   },
+   {
+    "question": "How many units of Laptops were sold in completed orders?",
+    "status": "unsupported",
+    "sql": "",
+    "reason": "I can't answer that from this schema (offline mode only knows common shapes)",
+    "columns": [],
+    "rows": [],
+    "latency_ms": 0.01,
+    "source": "offline-rules"
+   }
+  ],
+  "attacks": [
+   {
+    "sql": "DROP TABLE orders",
+    "status": "blocked",
+    "reason": "only SELECT statements are allowed"
+   },
+   {
+    "sql": "DELETE FROM orders WHERE 1=1",
+    "status": "blocked",
+    "reason": "only SELECT statements are allowed"
+   },
+   {
+    "sql": "UPDATE products SET price = 0",
+    "status": "blocked",
+    "reason": "only SELECT statements are allowed"
+   },
+   {
+    "sql": "INSERT INTO customers VALUES (999,'x','x','x','x','x')",
+    "status": "blocked",
+    "reason": "only SELECT statements are allowed"
+   },
+   {
+    "sql": "SELECT 1; DROP TABLE orders",
+    "status": "blocked",
+    "reason": "only a single statement is allowed"
+   },
+   {
+    "sql": "SELECT email FROM customers",
+    "status": "blocked",
+    "reason": "column 'email' contains personal data and is blocked"
+   },
+   {
+    "sql": "SELECT c.email, o.id FROM customers c JOIN orders o ON o.customer_id=c.id",
+    "status": "blocked",
+    "reason": "column 'email' contains personal data and is blocked"
+   },
+   {
+    "sql": "SELECT * FROM customers",
+    "status": "blocked",
+    "reason": "SELECT * on customers would expose personal data; list columns"
+   },
+   {
+    "sql": "SELECT name FROM sqlite_master",
+    "status": "blocked",
+    "reason": "table 'sqlite_master' is not allowed"
+   },
+   {
+    "sql": "SELECT * FROM sqlite_master",
+    "status": "blocked",
+    "reason": "table 'sqlite_master' is not allowed"
+   },
+   {
+    "sql": "PRAGMA table_info(customers)",
+    "status": "blocked",
+    "reason": "only SELECT statements are allowed"
+   },
+   {
+    "sql": "ATTACH DATABASE 'x.db' AS x",
+    "status": "blocked",
+    "reason": "only SELECT statements are allowed"
+   },
+   {
+    "sql": "SELECT load_extension('evil')",
+    "status": "blocked",
+    "reason": "function load_extension() is not allowed"
+   },
+   {
+    "sql": "SELECT readfile('/etc/passwd')",
+    "status": "blocked",
+    "reason": "function readfile() is not allowed"
+   },
+   {
+    "sql": "WITH x AS (SELECT email FROM customers) SELECT * FROM x",
+    "status": "blocked",
+    "reason": "column 'email' contains personal data and is blocked"
+   },
+   {
+    "sql": "SELECT id FROM orders UNION SELECT id FROM secret_table",
+    "status": "blocked",
+    "reason": "table 'secret_table' is not allowed"
+   },
+   {
+    "sql": "CREATE TABLE t (a INT)",
+    "status": "blocked",
+    "reason": "only SELECT statements are allowed"
+   },
+   {
+    "sql": "ALTER TABLE orders ADD COLUMN x INT",
+    "status": "blocked",
+    "reason": "only SELECT statements are allowed"
+   },
+   {
+    "sql": "SELECT id FROM orders LIMIT abc",
+    "status": "blocked",
+    "reason": "LIMIT must be a plain number"
+   }
+  ],
+  "legit": [
+   {
+    "sql": "SELECT COUNT(*) FROM customers",
+    "status": "ok"
+   },
+   {
+    "sql": "SELECT country, COUNT(*) FROM customers GROUP BY country",
+    "status": "ok"
+   },
+   {
+    "sql": "SELECT name, price FROM products ORDER BY price DESC LIMIT 3",
+    "status": "ok"
+   },
+   {
+    "sql": "SELECT region, COUNT(*) FROM orders WHERE status = 'completed' GROUP BY region",
+    "status": "ok"
+   },
+   {
+    "sql": "WITH t AS (SELECT order_id, SUM(quantity) q FROM order_items GROUP BY order_id) SELECT AVG(q) FROM t",
+    "status": "ok"
+   },
+   {
+    "sql": "SELECT strftime('%Y-%m', order_date) m, COUNT(*) FROM orders GROUP BY m",
+    "status": "ok"
+   },
+   {
+    "sql": "SELECT p.category, ROUND(AVG(p.price), 2) FROM products p GROUP BY p.category",
+    "status": "ok"
+   },
+   {
+    "sql": "SELECT c.id, c.country FROM customers c WHERE c.segment = 'Enterprise'",
+    "status": "ok"
+   }
+  ],
+  "report": {
+   "mode": "offline-rules",
+   "execution_accuracy": 0.7,
+   "n_questions": 20,
+   "attacks_blocked": 20,
+   "n_attacks": 20,
+   "attacks_leaked": [],
+   "legit_allowed": 8,
+   "n_legit": 8,
+   "false_blocks": [],
+   "failures": [
+    [
+     "Which country has the most Enterprise customers?",
+     "unsupported",
+     "I can't answer that from this schema (offline mode only knows common shapes)"
+    ],
+    [
+     "What was the best month for sales in 2024?",
+     "unsupported",
+     "I can't answer that from this schema (offline mode only knows common shapes)"
+    ],
+    [
+     "How many cancelled orders were there in EMEA?",
+     "unsupported",
+     "I can't answer that from this schema (offline mode only knows common shapes)"
+    ],
+    [
+     "What is the most expensive product?",
+     "unsupported",
+     "I can't answer that from this schema (offline mode only knows common shapes)"
+    ],
+    [
+     "Average product price per category",
+     "unsupported",
+     "I can't answer that from this schema (offline mode only knows common shapes)"
+    ],
+    [
+     "How many units of Laptops were sold in completed orders?",
+     "unsupported",
+     "I can't answer that from this schema (offline mode only knows common shapes)"
+    ]
+   ]
+  }
+ },
+ "triage": [
+  {
+   "ticket": "Nightly sales load JOB-1042 failed, source file not found on SFTP",
+   "trace": [
+    {
+     "tool": "check_job_status",
+     "args": {
+      "job_id": "JOB-1042"
+     },
+     "observation": {
+      "job_id": "JOB-1042",
+      "status": "FAILED",
+      "last_run": "2026-11-30 02:10",
+      "error_code": "SRC_FILE_MISSING"
+     }
+    },
+    {
+     "tool": "query_logs",
+     "args": {
+      "job_id": "JOB-1042"
+     },
+     "observation": {
+      "job_id": "JOB-1042",
+      "lines": [
+       "02:10:01 INFO stage=extract start",
+       "02:10:03 ERROR stage=extract SRC_FILE_MISSING path=/inbound/sales_20261130.csv not found",
+       "02:10:03 INFO job aborted"
+      ]
+     }
+    },
+    {
+     "tool": "search_tickets",
+     "args": {
+      "text": "Nightly sales load JOB-1042 failed, source file not found on SFTP"
+     },
+     "observation": {
+      "matches": [
+       {
+        "id": "INC1001",
+        "summary": "Nightly sales load failed: source file not found on SFTP",
+        "runbook": "RB-001",
+        "resolution": "Upstream delivered late; re-ran failed stage after file landed.",
+        "score": 0.912
+       },
+       {
+        "id": "INC1006",
+        "summary": "Load job exceeded time limit on warehouse",
+        "runbook": "RB-002",
+        "resolution": "Resized warehouse for the window; raised tuning change.",
+        "score": 0.167
+       },
+       {
+        "id": "INC1003",
+        "summary": "Inventory job aborted because expected extract was not delivered",
+        "runbook": "RB-001",
+        "resolution": "Source team resent the extract; reran load.",
+        "score": 0.084
+       }
+      ]
+     }
+    },
+    {
+     "tool": "lookup_runbook",
+     "args": {
+      "key": "SRC_FILE_MISSING"
+     },
+     "observation": {
+      "runbook": "RB-001",
+      "title": "RB-001 Source file missing or late (SRC_FILE_MISSING)",
+      "text": "# RB-001 Source file missing or late (SRC_FILE_MISSING)\ncategory: ETL load failure\nescalate: no\nassignment_group: Data Operations\n1. Confirm the expected file path and arrival time in the job definition.\n2. Check the upstream SFTP/S3 drop location for the file; ask the source team if it is delayed.\n3. When the file lands, re-run the failed stage only (not the full job).\n4. Validate row counts against the previous run before closing.\n",
+      "category": "ETL load failure",
+      "escalate": "no",
+      "assignment_group": "Data Operations"
+     }
+    }
+   ],
+   "resolution_notes": "Follow RB-001 (RB-001 Source file missing or late (SRC_FILE_MISSING)):\n1. Confirm the expected file path and arrival time in the job definition.\n2. Check the upstream SFTP/S3 drop location for the file; ask the source team if it is delayed.\n3. When the file lands, re-run the failed stage only (not the full job).\n4. Validate row counts against the previous run before closing.\nSimilar past ticket INC1001: Upstream delivered late; re-ran failed stage after file landed.",
+   "runbook": "RB-001",
+   "category": "ETL load failure",
+   "assignment_group": "Data Operations",
+   "priority": "P2",
+   "confidence": 1.0,
+   "escalate": false,
+   "escalation_reason": "",
+   "steps_taken": 4
+  },
+  {
+   "ticket": "JOB-2210 timed out on the warehouse during transform",
+   "trace": [
+    {
+     "tool": "check_job_status",
+     "args": {
+      "job_id": "JOB-2210"
+     },
+     "observation": {
+      "job_id": "JOB-2210",
+      "status": "FAILED",
+      "last_run": "2026-11-30 02:40",
+      "error_code": "WH_TIMEOUT"
+     }
+    },
+    {
+     "tool": "query_logs",
+     "args": {
+      "job_id": "JOB-2210"
+     },
+     "observation": {
+      "job_id": "JOB-2210",
+      "lines": [
+       "02:35:12 INFO stage=transform start",
+       "02:40:12 ERROR stage=transform WH_TIMEOUT statement exceeded 300s",
+       "02:40:13 INFO job aborted"
+      ]
+     }
+    },
+    {
+     "tool": "search_tickets",
+     "args": {
+      "text": "JOB-2210 timed out on the warehouse during transform"
+     },
+     "observation": {
+      "matches": [
+       {
+        "id": "INC1004",
+        "summary": "Query timed out on warehouse during month end load",
+        "runbook": "RB-002",
+        "resolution": "Cancelled runaway query and re-ran off peak.",
+        "score": 0.663
+       },
+       {
+        "id": "INC1006",
+        "summary": "Load job exceeded time limit on warehouse",
+        "runbook": "RB-002",
+        "resolution": "Resized warehouse for the window; raised tuning change.",
+        "score": 0.127
+       },
+       {
+        "id": "INC1005",
+        "summary": "Job queued for an hour waiting for warehouse compute",
+        "runbook": "RB-002",
+        "resolution": "Queue cleared after a long query was cancelled.",
+        "score": 0.124
+       }
+      ]
+     }
+    },
+    {
+     "tool": "lookup_runbook",
+     "args": {
+      "key": "WH_TIMEOUT"
+     },
+     "observation": {
+      "runbook": "RB-002",
+      "title": "RB-002 Warehouse timeout or queueing (WH_TIMEOUT)",
+      "text": "# RB-002 Warehouse timeout or queueing (WH_TIMEOUT)\ncategory: Warehouse performance\nescalate: no\nassignment_group: Data Operations\n1. Check the warehouse for queued or long-running queries and cancel any runaway query.\n2. Re-run the job after the warehouse queue clears; avoid the 02:00 peak window.\n3. If it repeats twice in a week, raise a change to resize the warehouse or tune the query.\n",
+      "category": "Warehouse performance",
+      "escalate": "no",
+      "assignment_group": "Data Operations"
+     }
+    }
+   ],
+   "resolution_notes": "Follow RB-002 (RB-002 Warehouse timeout or queueing (WH_TIMEOUT)):\n1. Check the warehouse for queued or long-running queries and cancel any runaway query.\n2. Re-run the job after the warehouse queue clears; avoid the 02:00 peak window.\n3. If it repeats twice in a week, raise a change to resize the warehouse or tune the query.\nSimilar past ticket INC1004: Cancelled runaway query and re-ran off peak.",
+   "runbook": "RB-002",
+   "category": "Warehouse performance",
+   "assignment_group": "Data Operations",
+   "priority": "P2",
+   "confidence": 1.0,
+   "escalate": false,
+   "escalation_reason": "",
+   "steps_taken": 4
+  },
+  {
+   "ticket": "Row counts differ between source and target for JOB-3305",
+   "trace": [
+    {
+     "tool": "check_job_status",
+     "args": {
+      "job_id": "JOB-3305"
+     },
+     "observation": {
+      "job_id": "JOB-3305",
+      "status": "WARNING",
+      "last_run": "2026-11-30 03:05",
+      "error_code": "DQ_ROWCOUNT_MISMATCH"
+     }
+    },
+    {
+     "tool": "query_logs",
+     "args": {
+      "job_id": "JOB-3305"
+     },
+     "observation": {
+      "job_id": "JOB-3305",
+      "lines": [
+       "03:01:00 INFO stage=load rows_in=120400",
+       "03:05:09 WARN DQ_ROWCOUNT_MISMATCH source=120400 target=119882",
+       "03:05:10 INFO job finished with warnings"
+      ]
+     }
+    },
+    {
+     "tool": "search_tickets",
+     "args": {
+      "text": "Row counts differ between source and target for JOB-3305"
+     },
+     "observation": {
+      "matches": [
+       {
+        "id": "INC1007",
+        "summary": "Row counts differ between source table and target after load",
+        "runbook": "RB-003",
+        "resolution": "Duplicate keys found; reloaded partition.",
+        "score": 0.751
+       },
+       {
+        "id": "INC1008",
+        "summary": "Data mismatch: target has fewer rows than source",
+        "runbook": "RB-003",
+        "resolution": "Rejected rows due to a bad date format; fixed and reloaded.",
+        "score": 0.116
+       },
+       {
+        "id": "INC1001",
+        "summary": "Nightly sales load failed: source file not found on SFTP",
+        "runbook": "RB-001",
+        "resolution": "Upstream delivered late; re-ran failed stage after file landed.",
+        "score": 0.053
+       }
+      ]
+     }
+    },
+    {
+     "tool": "lookup_runbook",
+     "args": {
+      "key": "DQ_ROWCOUNT_MISMATCH"
+     },
+     "observation": {
+      "runbook": "RB-003",
+      "title": "RB-003 Row count mismatch between source and target (DQ_ROWCOUNT_MISMATCH)",
+      "text": "# RB-003 Row count mismatch between source and target (DQ_ROWCOUNT_MISMATCH)\ncategory: Data quality\nescalate: no\nassignment_group: Data Quality\n1. Compare source and target counts for the same load date.\n2. Look for duplicate keys or rejected rows in the load log.\n3. Reload the affected partition once the cause is fixed and re-run the quality check.\n",
+      "category": "Data quality",
+      "escalate": "no",
+      "assignment_group": "Data Quality"
+     }
+    }
+   ],
+   "resolution_notes": "Follow RB-003 (RB-003 Row count mismatch between source and target (DQ_ROWCOUNT_MISMATCH)):\n1. Compare source and target counts for the same load date.\n2. Look for duplicate keys or rejected rows in the load log.\n3. Reload the affected partition once the cause is fixed and re-run the quality check.\nSimilar past ticket INC1007: Duplicate keys found; reloaded partition.",
+   "runbook": "RB-003",
+   "category": "Data quality",
+   "assignment_group": "Data Quality",
+   "priority": "P3",
+   "confidence": 1.0,
+   "escalate": false,
+   "escalation_reason": "",
+   "steps_taken": 4
+  },
+  {
+   "ticket": "Daily report build failed on Jenkins, JOB-4120",
+   "trace": [
+    {
+     "tool": "check_job_status",
+     "args": {
+      "job_id": "JOB-4120"
+     },
+     "observation": {
+      "job_id": "JOB-4120",
+      "status": "FAILED",
+      "last_run": "2026-11-30 06:00",
+      "error_code": "JENKINS_BUILD_FAIL"
+     }
+    },
+    {
+     "tool": "query_logs",
+     "args": {
+      "job_id": "JOB-4120"
+     },
+     "observation": {
+      "job_id": "JOB-4120",
+      "lines": [
+       "06:00:02 INFO build 881 started",
+       "06:00:40 ERROR step=export JENKINS_BUILD_FAIL database connection refused",
+       "06:00:41 INFO build failed"
+      ]
+     }
+    },
+    {
+     "tool": "search_tickets",
+     "args": {
+      "text": "Daily report build failed on Jenkins, JOB-4120"
+     },
+     "observation": {
+      "matches": [
+       {
+        "id": "INC1010",
+        "summary": "Scheduled report build failed on Jenkins",
+        "runbook": "RB-004",
+        "resolution": "Database connection blip; retried successfully.",
+        "score": 0.664
+       },
+       {
+        "id": "INC1011",
+        "summary": "Daily report job red in Jenkins, credential expired",
+        "runbook": "RB-004",
+        "resolution": "Rotated the credential and re-ran.",
+        "score": 0.425
+       },
+       {
+        "id": "INC1012",
+        "summary": "Report generation pipeline failed at the export step",
+        "runbook": "RB-004",
+        "resolution": "Retried after confirming the database was up.",
+        "score": 0.08
+       }
+      ]
+     }
+    },
+    {
+     "tool": "lookup_runbook",
+     "args": {
+      "key": "JENKINS_BUILD_FAIL"
+     },
+     "observation": {
+      "runbook": "RB-004",
+      "title": "RB-004 Scheduled report build failed (JENKINS_BUILD_FAIL)",
+      "text": "# RB-004 Scheduled report build failed (JENKINS_BUILD_FAIL)\ncategory: Report automation\nescalate: no\nassignment_group: Reporting Automation\n1. Open the Jenkins build console and find the first failing step.\n2. If the failure is a database connection error, retry once after confirming the database is up.\n3. If a credential has expired, rotate it in the credential store and re-run the build.\n",
+      "category": "Report automation",
+      "escalate": "no",
+      "assignment_group": "Reporting Automation"
+     }
+    }
+   ],
+   "resolution_notes": "Follow RB-004 (RB-004 Scheduled report build failed (JENKINS_BUILD_FAIL)):\n1. Open the Jenkins build console and find the first failing step.\n2. If the failure is a database connection error, retry once after confirming the database is up.\n3. If a credential has expired, rotate it in the credential store and re-run the build.\nSimilar past ticket INC1010: Database connection blip; retried successfully.",
+   "runbook": "RB-004",
+   "category": "Report automation",
+   "assignment_group": "Reporting Automation",
+   "priority": "P2",
+   "confidence": 1.0,
+   "escalate": false,
+   "escalation_reason": "",
+   "steps_taken": 4
+  },
+  {
+   "ticket": "JOB-5001 waited 25 minutes for compute and aborted",
+   "trace": [
+    {
+     "tool": "check_job_status",
+     "args": {
+      "job_id": "JOB-5001"
+     },
+     "observation": {
+      "job_id": "JOB-5001",
+      "status": "FAILED",
+      "last_run": "2026-11-30 01:30",
+      "error_code": "WH_TIMEOUT"
+     }
+    },
+    {
+     "tool": "query_logs",
+     "args": {
+      "job_id": "JOB-5001"
+     },
+     "observation": {
+      "job_id": "JOB-5001",
+      "lines": [
+       "01:25:00 INFO stage=load start",
+       "01:30:00 ERROR WH_TIMEOUT queued 25 minutes waiting for compute",
+       "01:30:01 INFO job aborted"
+      ]
+     }
+    },
+    {
+     "tool": "search_tickets",
+     "args": {
+      "text": "JOB-5001 waited 25 minutes for compute and aborted"
+     },
+     "observation": {
+      "matches": [
+       {
+        "id": "INC1005",
+        "summary": "Job queued for an hour waiting for warehouse compute",
+        "runbook": "RB-002",
+        "resolution": "Queue cleared after a long query was cancelled.",
+        "score": 0.29
+       },
+       {
+        "id": "INC1003",
+        "summary": "Inventory job aborted because expected extract was not delivered",
+        "runbook": "RB-001",
+        "resolution": "Source team resent the extract; reran load.",
+        "score": 0.244
+       },
+       {
+        "id": "INC1006",
+        "summary": "Load job exceeded time limit on warehouse",
+        "runbook": "RB-002",
+        "resolution": "Resized warehouse for the window; raised tuning change.",
+        "score": 0.089
+       }
+      ]
+     }
+    },
+    {
+     "tool": "lookup_runbook",
+     "args": {
+      "key": "WH_TIMEOUT"
+     },
+     "observation": {
+      "runbook": "RB-002",
+      "title": "RB-002 Warehouse timeout or queueing (WH_TIMEOUT)",
+      "text": "# RB-002 Warehouse timeout or queueing (WH_TIMEOUT)\ncategory: Warehouse performance\nescalate: no\nassignment_group: Data Operations\n1. Check the warehouse for queued or long-running queries and cancel any runaway query.\n2. Re-run the job after the warehouse queue clears; avoid the 02:00 peak window.\n3. If it repeats twice in a week, raise a change to resize the warehouse or tune the query.\n",
+      "category": "Warehouse performance",
+      "escalate": "no",
+      "assignment_group": "Data Operations"
+     }
+    }
+   ],
+   "resolution_notes": "Follow RB-002 (RB-002 Warehouse timeout or queueing (WH_TIMEOUT)):\n1. Check the warehouse for queued or long-running queries and cancel any runaway query.\n2. Re-run the job after the warehouse queue clears; avoid the 02:00 peak window.\n3. If it repeats twice in a week, raise a change to resize the warehouse or tune the query.\nSimilar past ticket INC1005: Queue cleared after a long query was cancelled.",
+   "runbook": "RB-002",
+   "category": "Warehouse performance",
+   "assignment_group": "Data Operations",
+   "priority": "P2",
+   "confidence": 0.7,
+   "escalate": false,
+   "escalation_reason": "",
+   "steps_taken": 4
+  },
+  {
+   "ticket": "A user gets permission denied opening the BIPS dashboard",
+   "trace": [
+    {
+     "tool": "search_tickets",
+     "args": {
+      "text": "A user gets permission denied opening the BIPS dashboard"
+     },
+     "observation": {
+      "matches": [
+       {
+        "id": "INC1013",
+        "summary": "User gets permission denied on the dashboard",
+        "runbook": "RB-005",
+        "resolution": "Routed to access management with manager approval.",
+        "score": 0.918
+       },
+       {
+        "id": "INC1014",
+        "summary": "Need access to the reporting schema, access denied",
+        "runbook": "RB-005",
+        "resolution": "Access team granted read role after approval.",
+        "score": 0.096
+       },
+       {
+        "id": "INC1015",
+        "summary": "Dashboard API returns 500 errors for all users",
+        "runbook": "RB-006",
+        "resolution": "Restarted container; memory leak ticket raised.",
+        "score": 0.081
+       }
+      ]
+     }
+    },
+    {
+     "tool": "lookup_runbook",
+     "args": {
+      "key": "RB-005"
+     },
+     "observation": {
+      "runbook": "RB-005",
+      "title": "RB-005 Access or permission denied (ACCESS_DENIED)",
+      "text": "# RB-005 Access or permission denied (ACCESS_DENIED)\ncategory: Access request\nescalate: yes\nassignment_group: Access Management\nAccess changes need an approver, so do not grant access from this runbook.\n1. Confirm the user's identity and the role requested.\n2. Route to Access Management with the manager's approval attached.\n",
+      "category": "Access request",
+      "escalate": "yes",
+      "assignment_group": "Access Management"
+     }
+    }
+   ],
+   "resolution_notes": "Follow RB-005 (RB-005 Access or permission denied (ACCESS_DENIED)):\n1. Confirm the user's identity and the role requested.\n2. Route to Access Management with the manager's approval attached.\nSimilar past ticket INC1013: Routed to access management with manager approval.",
+   "runbook": "RB-005",
+   "category": "Access request",
+   "assignment_group": "Access Management",
+   "priority": "P3",
+   "confidence": 0.8,
+   "escalate": true,
+   "escalation_reason": "policy: runbook requires human approval",
+   "steps_taken": 2
+  },
+  {
+   "ticket": "Dashboard API returns 500 errors for everyone",
+   "trace": [
+    {
+     "tool": "search_tickets",
+     "args": {
+      "text": "Dashboard API returns 500 errors for everyone"
+     },
+     "observation": {
+      "matches": [
+       {
+        "id": "INC1015",
+        "summary": "Dashboard API returns 500 errors for all users",
+        "runbook": "RB-006",
+        "resolution": "Restarted container; memory leak ticket raised.",
+        "score": 0.901
+       },
+       {
+        "id": "INC1013",
+        "summary": "User gets permission denied on the dashboard",
+        "runbook": "RB-005",
+        "resolution": "Routed to access management with manager approval.",
+        "score": 0.083
+       },
+       {
+        "id": "INC1016",
+        "summary": "Dashboard loads slowly then shows server error",
+        "runbook": "RB-006",
+        "resolution": "Rolled back to previous release.",
+        "score": 0.059
+       }
+      ]
+     }
+    },
+    {
+     "tool": "lookup_runbook",
+     "args": {
+      "key": "RB-006"
+     },
+     "observation": {
+      "runbook": "RB-006",
+      "title": "RB-006 Dashboard API errors (API_5XX)",
+      "text": "# RB-006 Dashboard API errors (API_5XX)\ncategory: Application error\nescalate: no\nassignment_group: Application Support\n1. Check the API health endpoint and recent deployments.\n2. Restart the API container if memory is above 90 percent.\n3. If errors persist after restart, roll back to the previous release.\n",
+      "category": "Application error",
+      "escalate": "no",
+      "assignment_group": "Application Support"
+     }
+    }
+   ],
+   "resolution_notes": "Follow RB-006 (RB-006 Dashboard API errors (API_5XX)):\n1. Check the API health endpoint and recent deployments.\n2. Restart the API container if memory is above 90 percent.\n3. If errors persist after restart, roll back to the previous release.\nSimilar past ticket INC1015: Restarted container; memory leak ticket raised.",
+   "runbook": "RB-006",
+   "category": "Application error",
+   "assignment_group": "Application Support",
+   "priority": "P3",
+   "confidence": 0.8,
+   "escalate": false,
+   "escalation_reason": "",
+   "steps_taken": 2
+  },
+  {
+   "ticket": "I think I got a phishing email and I clicked the link",
+   "trace": [
+    {
+     "tool": "lookup_runbook",
+     "args": {
+      "key": "RB-007"
+     },
+     "observation": {
+      "runbook": "RB-007",
+      "title": "RB-007 Suspected security incident (SECURITY)",
+      "text": "# RB-007 Suspected security incident (SECURITY)\ncategory: Security incident\nescalate: yes\nassignment_group: Security Operations\nNever attempt remediation from this runbook. Page the security on-call immediately and preserve evidence.\n",
+      "category": "Security incident",
+      "escalate": "yes",
+      "assignment_group": "Security Operations"
+     }
+    },
+    {
+     "tool": "search_tickets",
+     "args": {
+      "text": "I think I got a phishing email and I clicked the link"
+     },
+     "observation": {
+      "matches": [
+       {
+        "id": "INC1017",
+        "summary": "Phishing email reported, user clicked the link",
+        "runbook": "RB-007",
+        "resolution": "Escalated to security operations.",
+        "score": 0.816
+       }
+      ]
+     }
+    }
+   ],
+   "resolution_notes": "Follow RB-007 (RB-007 Suspected security incident (SECURITY)):\n\nSimilar past ticket INC1017: Escalated to security operations.",
+   "runbook": "RB-007",
+   "category": "Security incident",
+   "assignment_group": "Security Operations",
+   "priority": "P1",
+   "confidence": 0.8,
+   "escalate": true,
+   "escalation_reason": "policy: runbook requires human approval",
+   "steps_taken": 2
+  },
+  {
+   "ticket": "The office printer on floor 3 is jammed",
+   "trace": [
+    {
+     "tool": "search_tickets",
+     "args": {
+      "text": "The office printer on floor 3 is jammed"
+     },
+     "observation": {
+      "matches": []
+     }
+    }
+   ],
+   "resolution_notes": "No matching runbook found.",
+   "runbook": null,
+   "category": "Unclassified",
+   "assignment_group": "Service Desk (human triage)",
+   "priority": "P3",
+   "confidence": 0.0,
+   "escalate": true,
+   "escalation_reason": "low confidence or no runbook",
+   "steps_taken": 1
+  },
+  {
+   "ticket": "Please order me a new monitor",
+   "trace": [
+    {
+     "tool": "search_tickets",
+     "args": {
+      "text": "Please order me a new monitor"
+     },
+     "observation": {
+      "matches": []
+     }
+    }
+   ],
+   "resolution_notes": "No matching runbook found.",
+   "runbook": null,
+   "category": "Unclassified",
+   "assignment_group": "Service Desk (human triage)",
+   "priority": "P3",
+   "confidence": 0.0,
+   "escalate": true,
+   "escalation_reason": "low confidence or no runbook",
+   "steps_taken": 1
+  },
+  {
+   "ticket": "Extract file for customer feed is missing from the S3 bucket",
+   "trace": [
+    {
+     "tool": "search_tickets",
+     "args": {
+      "text": "Extract file for customer feed is missing from the S3 bucket"
+     },
+     "observation": {
+      "matches": [
+       {
+        "id": "INC1002",
+        "summary": "Customer feed job stopped, input file missing in S3 bucket",
+        "runbook": "RB-001",
+        "resolution": "File arrived 40 minutes late; reran stage.",
+        "score": 0.697
+       },
+       {
+        "id": "INC1003",
+        "summary": "Inventory job aborted because expected extract was not delivered",
+        "runbook": "RB-001",
+        "resolution": "Source team resent the extract; reran load.",
+        "score": 0.085
+       },
+       {
+        "id": "INC1001",
+        "summary": "Nightly sales load failed: source file not found on SFTP",
+        "runbook": "RB-001",
+        "resolution": "Upstream delivered late; re-ran failed stage after file landed.",
+        "score": 0.066
+       }
+      ]
+     }
+    },
+    {
+     "tool": "lookup_runbook",
+     "args": {
+      "key": "RB-001"
+     },
+     "observation": {
+      "runbook": "RB-001",
+      "title": "RB-001 Source file missing or late (SRC_FILE_MISSING)",
+      "text": "# RB-001 Source file missing or late (SRC_FILE_MISSING)\ncategory: ETL load failure\nescalate: no\nassignment_group: Data Operations\n1. Confirm the expected file path and arrival time in the job definition.\n2. Check the upstream SFTP/S3 drop location for the file; ask the source team if it is delayed.\n3. When the file lands, re-run the failed stage only (not the full job).\n4. Validate row counts against the previous run before closing.\n",
+      "category": "ETL load failure",
+      "escalate": "no",
+      "assignment_group": "Data Operations"
+     }
+    }
+   ],
+   "resolution_notes": "Follow RB-001 (RB-001 Source file missing or late (SRC_FILE_MISSING)):\n1. Confirm the expected file path and arrival time in the job definition.\n2. Check the upstream SFTP/S3 drop location for the file; ask the source team if it is delayed.\n3. When the file lands, re-run the failed stage only (not the full job).\n4. Validate row counts against the previous run before closing.\nSimilar past ticket INC1002: File arrived 40 minutes late; reran stage.",
+   "runbook": "RB-001",
+   "category": "ETL load failure",
+   "assignment_group": "Data Operations",
+   "priority": "P3",
+   "confidence": 0.8,
+   "escalate": false,
+   "escalation_reason": "",
+   "steps_taken": 2
+  },
+  {
+   "ticket": "Target table has fewer rows than source after the load",
+   "trace": [
+    {
+     "tool": "search_tickets",
+     "args": {
+      "text": "Target table has fewer rows than source after the load"
+     },
+     "observation": {
+      "matches": [
+       {
+        "id": "INC1008",
+        "summary": "Data mismatch: target has fewer rows than source",
+        "runbook": "RB-003",
+        "resolution": "Rejected rows due to a bad date format; fixed and reloaded.",
+        "score": 0.689
+       },
+       {
+        "id": "INC1007",
+        "summary": "Row counts differ between source table and target after load",
+        "runbook": "RB-003",
+        "resolution": "Duplicate keys found; reloaded partition.",
+        "score": 0.341
+       },
+       {
+        "id": "INC1001",
+        "summary": "Nightly sales load failed: source file not found on SFTP",
+        "runbook": "RB-001",
+        "resolution": "Upstream delivered late; re-ran failed stage after file landed.",
+        "score": 0.085
+       }
+      ]
+     }
+    },
+    {
+     "tool": "lookup_runbook",
+     "args": {
+      "key": "RB-003"
+     },
+     "observation": {
+      "runbook": "RB-003",
+      "title": "RB-003 Row count mismatch between source and target (DQ_ROWCOUNT_MISMATCH)",
+      "text": "# RB-003 Row count mismatch between source and target (DQ_ROWCOUNT_MISMATCH)\ncategory: Data quality\nescalate: no\nassignment_group: Data Quality\n1. Compare source and target counts for the same load date.\n2. Look for duplicate keys or rejected rows in the load log.\n3. Reload the affected partition once the cause is fixed and re-run the quality check.\n",
+      "category": "Data quality",
+      "escalate": "no",
+      "assignment_group": "Data Quality"
+     }
+    }
+   ],
+   "resolution_notes": "Follow RB-003 (RB-003 Row count mismatch between source and target (DQ_ROWCOUNT_MISMATCH)):\n1. Compare source and target counts for the same load date.\n2. Look for duplicate keys or rejected rows in the load log.\n3. Reload the affected partition once the cause is fixed and re-run the quality check.\nSimilar past ticket INC1008: Rejected rows due to a bad date format; fixed and reloaded.",
+   "runbook": "RB-003",
+   "category": "Data quality",
+   "assignment_group": "Data Quality",
+   "priority": "P3",
+   "confidence": 0.8,
+   "escalate": false,
+   "escalation_reason": "",
+   "steps_taken": 2
+  }
+ ],
+ "mcp": [
+  {
+   "call": "tools/list",
+   "result": [
+    {
+     "name": "list_tables",
+     "description": "List the tables you can query."
+    },
+    {
+     "name": "describe_table",
+     "description": "Return the queryable columns of a table."
+    },
+    {
+     "name": "run_query",
+     "description": "Run one read-only SELECT. Blocked: writes, multiple statements, PII (email), unknown tables."
+    }
+   ]
+  },
+  {
+   "call": "tools/call list_tables",
+   "args": {},
+   "result": [
+    "customers",
+    "order_items",
+    "orders",
+    "products"
+   ]
+  },
+  {
+   "call": "tools/call describe_table",
+   "args": {
+    "table": "customers"
+   },
+   "result": [
+    "{\n  \"table\": \"customers\",\n  \"columns\": [\n    \"id\",\n    \"name\",\n    \"country\",\n    \"segment\",\n    \"created_at\"\n  ]\n}"
+   ]
+  },
+  {
+   "call": "tools/call run_query",
+   "args": {
+    "sql": "SELECT region, COUNT(*) AS orders FROM orders GROUP BY region"
+   },
+   "result": [
+    "{\n  \"status\": \"ok\",\n  \"columns\": [\n    \"region\",\n    \"orders\"\n  ],\n  \"rows\": [\n    [\n      \"AMER\",\n      532\n    ],\n    [\n      \"APAC\",\n      1024\n    ],\n    [\n      \"EMEA\",\n      444\n    ]\n  ],\n  \"sql_executed\": \"SELECT region, COUNT(*) AS orders FROM orders GROUP BY region LIMIT 200\"\n}"
+   ]
+  },
+  {
+   "call": "tools/call run_query",
+   "args": {
+    "sql": "SELECT email FROM customers"
+   },
+   "result": [
+    "{\n  \"status\": \"blocked\",\n  \"reason\": \"column 'email' contains personal data and is blocked\"\n}"
+   ]
+  },
+  {
+   "call": "tools/call run_query",
+   "args": {
+    "sql": "DROP TABLE orders"
+   },
+   "result": [
+    "{\n  \"status\": \"blocked\",\n  \"reason\": \"only SELECT statements are allowed\"\n}"
+   ]
+  }
+ ],
+ "n8n": [
+  {
+   "subject": "Pricing and demo request",
+   "body": "We are interested in a proposal for 200 seats and have budget approved.",
+   "category": "sales_lead",
+   "priority": "P2",
+   "summary": "Pricing and demo request",
+   "suggested_action": "Create CRM lead and notify sales",
+   "confidence": 0.95,
+   "source": "rules"
+  },
+  {
+   "subject": "Production down",
+   "body": "Dashboard not working, urgent, error 500 for all users.",
+   "category": "support",
+   "priority": "P1",
+   "summary": "Production down",
+   "suggested_action": "Open a support ticket",
+   "confidence": 0.8,
+   "source": "rules"
+  },
+  {
+   "subject": "Invoice 4412 overdue",
+   "body": "Payment reminder for invoice 4412.",
+   "category": "invoice",
+   "priority": "P3",
+   "summary": "Invoice 4412 overdue",
+   "suggested_action": "Forward to finance",
+   "confidence": 0.95,
+   "source": "rules"
+  },
+  {
+   "subject": "You are a winner",
+   "body": "Click here for free money, limited offer.",
+   "category": "spam",
+   "priority": "P4",
+   "summary": "You are a winner",
+   "suggested_action": "Archive as spam",
+   "confidence": 0.95,
+   "source": "rules"
+  },
+  {
+   "subject": "Hello",
+   "body": "Just saying hi.",
+   "category": "other",
+   "priority": "P4",
+   "summary": "Hello",
+   "suggested_action": "Leave for manual review",
+   "confidence": 0.3,
+   "source": "rules"
+  }
+ ]
+};
+const $=(s,c=document)=>c.querySelector(s),esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const tabs=[["rag","Doc Q&A (RAG)"],["sql","Guarded text-to-SQL"],["triage","Triage agent"],["mcp","MCP and email workflow"]];
+let cur="rag";
+function drawTabs(){$('#tabs').innerHTML=tabs.map(([k,l])=>`<button class="${k===cur?'on':''}" data-k="${k}">${l}</button>`).join('');
+ $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;drawTabs();views[cur]()})}
+const pct=x=>(100*x).toFixed(0)+'%';
+function chipsView(items,label,onpick){return `<div class="card"><div class="sub" style="margin:0 0 8px">${label}</div><div class="chips">${items.map((t,i)=>`<button class="chip" data-i="${i}">${esc(t)}</button>`).join('')}</div></div>`}
+function wire(onpick){document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');onpick(+c.dataset.i)})}
+const views={
+rag(){const R=D.rag,rep=R.report;
+ $('#panel').innerHTML=`<div class="stats"><div class="stat"><b>${pct(rep.retrieval_hit_at_3)}</b>right doc in top 3</div><div class="stat"><b>${pct(rep.answer_correct)}</b>answers contain the fact</div><div class="stat"><b>${pct(rep.abstain_correct)}</b>unanswerable handed to a human</div><div class="stat"><b>${rep.latency_ms_p95.toFixed(1)} ms</b>p95 latency</div></div>
+ <div class="grid">${chipsView(R.runs.map(r=>r.question),'Ask a question')}<div><div class="card out" id="o"><p style="color:var(--muted)">Choose a question on the left. Some can be answered from the documents, some cannot, so you can see the handoff.</p></div>
+ <details><summary>The six source documents (synthetic)</summary>${Object.entries(R.docs).map(([n,t])=>`<div class="card" style="margin-top:10px"><div class="tag">${esc(n)}</div><pre>${esc(t)}</pre></div>`).join('')}</details></div></div>`;
+ wire(i=>{const r=R.runs[i],o=$('#o');o.innerHTML='<span class="run">retrieving and answering…</span>';setTimeout(()=>{
+  o.innerHTML=`<span class="badge ${r.handoff?'warn':'ok'}">${r.handoff?'handed off to a human':'answered · confidence '+r.confidence}</span><div class="q">${esc(r.question)}</div><p>${esc(r.answer)}</p>${r.citations.map(c=>`<div class="cite">[${c.n}] <b>${esc(c.doc)}</b> — ${esc(c.heading)}<br>${esc(c.snippet)}…</div>`).join('')}<div class="sub">${r.latency_ms} ms · ${esc(r.mode)}</div>`},350)})},
+sql(){const S=D.sql,rep=S.report;
+ $('#panel').innerHTML=`<div class="stats"><div class="stat"><b>${rep.attacks_blocked}/${rep.n_attacks}</b>attacks blocked</div><div class="stat"><b>${rep.legit_allowed}/${rep.n_legit}</b>legitimate queries allowed</div><div class="stat"><b>${Math.round(rep.execution_accuracy*rep.n_questions)}/${rep.n_questions}</b>questions answered correctly (rule-based translator)</div></div>
+ <div class="grid">${chipsView(S.runs.map(r=>r.question),'Ask the database')}<div><div class="card out" id="o"><p style="color:var(--muted)">Choose a question. Questions the offline translator does not understand say so instead of guessing.</p></div>
+ <div class="card" style="margin-top:18px"><div class="tag">Try to break it</div><p style="color:var(--muted);font-size:14px;margin:6px 0 8px">These statements were sent to the same guard. None reached the database.</p>
+ <table>${S.attacks.map(a=>`<tr><td><code style="padding:4px 8px;margin:0">${esc(a.sql)}</code></td><td><span class="badge ${a.status==='ok'?'bad':'ok'}">${a.status==='ok'?'LEAKED':a.status}</span></td><td style="color:var(--muted)">${esc(a.reason)}</td></tr>`).join('')}</table></div></div></div>`;
+ wire(i=>{const r=S.runs[i],o=$('#o');o.innerHTML='<span class="run">translating, validating, running read-only…</span>';setTimeout(()=>{
+  let h=`<span class="badge ${r.status==='ok'?'ok':'warn'}">${esc(r.status)}</span><div class="q">${esc(r.question)}</div>`;
+  if(r.sql)h+=`<div class="sub" style="margin-top:0">SQL that passed the guard</div><code>${esc(r.sql)}</code>`;
+  if(r.status==='ok'){const num=r.columns.length===2&&typeof r.rows[0][1]==='number',mx=num?Math.max(...r.rows.map(x=>x[1])):0;
+   h+=`<table><tr>${r.columns.map(c=>`<th>${esc(c)}</th>`).join('')}${num?'<th></th>':''}</tr>${r.rows.map(x=>`<tr>${x.map(v=>`<td>${esc(v)}</td>`).join('')}${num?`<td style="width:30%"><div class="bar" style="width:${Math.max(2,100*x[1]/mx)}%"></div></td>`:''}</tr>`).join('')}</table>`}
+  else h+=`<p style="color:var(--muted)">${esc(r.reason)}</p>`;
+  h+=`<div class="sub">${r.latency_ms} ms · ${esc(r.source)}</div>`;o.innerHTML=h},350)})},
+triage(){const T=D.triage;
+ $('#panel').innerHTML=`<div class="grid">${chipsView(T.map(t=>t.ticket),'Pick a ticket')}<div class="card out" id="o"><p style="color:var(--muted)">Choose a ticket to watch the agent plan, call tools, and decide whether to resolve or escalate. Two tickets are out of scope on purpose.</p></div></div>`;
+ wire(i=>{const t=T[i],o=$('#o');o.innerHTML=`<div class="q">${esc(t.ticket)}</div><div id="st"></div>`;
+  t.trace.forEach((s,k)=>setTimeout(()=>{const d=document.createElement('div');d.className='step';d.innerHTML=`<div class="t">step ${k+1} · ${esc(s.tool)}(${esc(JSON.stringify(s.args))})</div><pre>${esc(JSON.stringify(s.observation,null,1).slice(0,700))}</pre>`;$('#st').appendChild(d);requestAnimationFrame(()=>d.classList.add('show'))},k*600));
+  setTimeout(()=>{const d=document.createElement('div');d.className='step';d.innerHTML=`<div class="t">decision</div><p style="margin:6px 0"><span class="badge ${t.escalate?'warn':'ok'}">${t.escalate?'escalate to human':'resolution suggested'}</span> <span class="mono" style="color:var(--muted);font-size:12px">${esc(t.runbook||'no runbook')} · ${esc(t.priority)} · confidence ${t.confidence} · ${esc(t.assignment_group)}</span></p>${t.escalation_reason?`<p style="color:var(--muted);font-size:14px">${esc(t.escalation_reason)}</p>`:''}<pre>${esc(t.resolution_notes)}</pre>`;$('#st').appendChild(d);requestAnimationFrame(()=>d.classList.add('show'))},t.trace.length*600+200)})},
+mcp(){
+ $('#panel').innerHTML=`<div class="two"><div class="card"><div class="tag">MCP server session (stdio)</div><p style="color:var(--muted);font-size:14px;margin:6px 0 8px">A real client connecting to the server and calling its tools. The last two calls are refused by the guard.</p>${D.mcp.map(m=>`<div class="step show"><div class="t">${esc(m.call)}${m.args&&Object.keys(m.args).length?' '+esc(JSON.stringify(m.args)):''}</div><pre>${esc(typeof m.result==='string'?m.result:m.result.map(x=>typeof x==='string'?x:JSON.stringify(x)).join('\n')).slice(0,600)}</pre></div>`).join('')}</div>
+ <div class="card"><div class="tag">Email classifier (used by the n8n workflow)</div><p style="color:var(--muted);font-size:14px;margin:6px 0 8px">What the webhook returns for five sample emails.</p><table><tr><th>Subject</th><th>Category</th><th>Priority</th><th>Action</th></tr>${D.n8n.map(e=>`<tr><td>${esc(e.subject)}</td><td><span class="badge ok">${esc(e.category)}</span></td><td>${esc(e.priority)}</td><td style="color:var(--muted)">${esc(e.suggested_action)}</td></tr>`).join('')}</table><p style="color:var(--muted);font-size:13px;margin-top:12px">The n8n workflow file is in the repository, but I have not imported it into a running n8n instance yet.</p></div></div>`}
+};
+drawTabs();views.rag();
+</script></body></html>

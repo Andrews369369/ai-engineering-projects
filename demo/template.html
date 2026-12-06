@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI engineering demos — Andrews A</title>
+<meta name="description" content="Interactive demos of four AI engineering projects: document Q&A with citations, guarded text-to-SQL, a triage agent, and an MCP server.">
+<style>
+:root{--bg:#0b0c0e;--card:#121418;--text:#eceee8;--muted:#8e949c;--line:#23272d;--acc:#c6f432;--ink:#10140a;--bad:#ff8a80}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.55 "Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--acc);text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 20px 80px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+.top a.b{font-weight:600;padding:9px 16px;border:1px solid var(--line);border-radius:999px;color:var(--text)}
+h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.03em;line-height:1.05;margin:6px 0 10px}
+.mono{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace}
+.tag{font:500 12px ui-monospace,Consolas,monospace;color:var(--acc);letter-spacing:.08em;text-transform:uppercase}
+.note{border:1px solid var(--line);border-left:3px solid var(--acc);background:var(--card);border-radius:12px;padding:12px 16px;color:#b9bfc6;font-size:14.5px;margin:18px 0 26px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tabs button{font:600 14px inherit;font-family:inherit;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+.tabs button.on{background:var(--acc);color:var(--ink);border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.chips{display:flex;flex-direction:column;gap:6px;max-height:560px;overflow:auto}
+.chip{text-align:left;font:inherit;font-size:14px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:#161a1f;color:#c4c9cf;cursor:pointer}
+.chip:hover{border-color:#3a4047}.chip.on{border-color:var(--acc);color:var(--text)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--muted)}.stat b{display:block;color:var(--acc);font-size:20px;letter-spacing:-.02em}
+.out{min-height:240px}
+.q{font-size:20px;font-weight:600;letter-spacing:-.01em;margin:6px 0 12px}
+.badge{display:inline-block;font:600 11px ui-monospace,Consolas,monospace;padding:4px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.06em;border:1px solid}
+.ok{color:var(--acc);border-color:rgba(198,244,50,.5)}.warn{color:#f0b24a;border-color:rgba(240,178,74,.5)}.bad{color:var(--bad);border-color:rgba(255,138,128,.5)}
+.cite{font-size:13px;color:var(--muted);border-left:2px solid var(--acc);padding-left:10px;margin-top:10px}
+code,pre{font:13px/1.5 ui-monospace,Consolas,monospace;background:#0b0d10;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:block;white-space:pre-wrap;word-break:break-word;color:#d7dbe0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:10px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.bar{height:8px;border-radius:4px;background:var(--acc)}
+.step{border:1px solid var(--line);background:#161a1f;border-radius:12px;padding:10px 12px;margin:8px 0;opacity:0;transform:translateY(8px);transition:.4s}
+.step.show{opacity:1;transform:none}.step .t{font:600 13px ui-monospace,Consolas,monospace;color:var(--acc)}
+.step pre{margin-top:6px;max-height:140px;overflow:auto;font-size:12px}
+.sub{font:500 12px ui-monospace,Consolas,monospace;color:var(--muted);margin-top:14px;text-transform:uppercase;letter-spacing:.08em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+details{margin-top:14px}summary{cursor:pointer;color:var(--muted)}
+.run{display:inline-block;margin:0 0 12px;font-size:13px;color:var(--muted)}
+@media(max-width:860px){.grid,.two{grid-template-columns:1fr}.chips{max-height:240px}}
+</style></head><body><div class="wrap">
+<div class="top"><div class="tag">Andrews A · AI engineering</div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="b" href="https://github.com/Andrews369369/ai-engineering-projects" target="_blank" rel="noopener">Source on GitHub</a><a class="b" href="../">Portfolio</a></div></div>
+<h1>Four AI projects, shown working.</h1>
+<p style="color:var(--muted);max-width:720px">Pick an input and watch what the system did: the answer, the evidence, every tool call, and what it refused to do.</p>
+<div class="note"><b>How to read this page.</b> Every result below is a <b>recorded run of the real code</b> from the repository (offline mode, synthetic data, no API key) and not a live server. Offline mode uses simple stand-ins for the language model, so the numbers show that the pipelines and safety checks work, not how a live model would score. Run it yourself with the instructions in the README.</div>
+<div class="tabs" id="tabs"></div><div id="panel"></div>
+</div>
+<script>
+const D=/*DATA*/null;
+const $=(s,c=document)=>c.querySelector(s),esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const tabs=[["rag","Doc Q&A (RAG)"],["sql","Guarded text-to-SQL"],["triage","Triage agent"],["mcp","MCP and email workflow"]];
+let cur="rag";
+function drawTabs(){$('#tabs').innerHTML=tabs.map(([k,l])=>`<button class="${k===cur?'on':''}" data-k="${k}">${l}</button>`).join('');
+ $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;drawTabs();views[cur]()})}
+const pct=x=>(100*x).toFixed(0)+'%';
+function chipsView(items,label,onpick){return `<div class="card"><div class="sub" style="margin:0 0 8px">${label}</div><div class="chips">${items.map((t,i)=>`<button class="chip" data-i="${i}">${esc(t)}</button>`).join('')}</div></div>`}
+function wire(onpick){document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');onpick(+c.dataset.i)})}
+const views={
+rag(){const R=D.rag,rep=R.report;
+ $('#panel').innerHTML=`<div class="stats"><div class="stat"><b>${pct(rep.retrieval_hit_at_3)}</b>right doc in top 3</div><div class="stat"><b>${pct(rep.answer_correct)}</b>answers contain the fact</div><div class="stat"><b>${pct(rep.abstain_correct)}</b>unanswerable handed to a human</div><div class="stat"><b>${rep.latency_ms_p95.toFixed(1)} ms</b>p95 latency</div></div>
+ <div class="grid">${chipsView(R.runs.map(r=>r.question),'Ask a question')}<div><div class="card out" id="o"><p style="color:var(--muted)">Choose a question on the left. Some can be answered from the documents, some cannot, so you can see the handoff.</p></div>
+ <details><summary>The six source documents (synthetic)</summary>${Object.entries(R.docs).map(([n,t])=>`<div class="card" style="margin-top:10px"><div class="tag">${esc(n)}</div><pre>${esc(t)}</pre></div>`).join('')}</details></div></div>`;
+ wire(i=>{const r=R.runs[i],o=$('#o');o.innerHTML='<span class="run">retrieving and answering…</span>';setTimeout(()=>{
+  o.innerHTML=`<span class="badge ${r.handoff?'warn':'ok'}">${r.handoff?'handed off to a human':'answered · confidence '+r.confidence}</span><div class="q">${esc(r.question)}</div><p>${esc(r.answer)}</p>${r.citations.map(c=>`<div class="cite">[${c.n}] <b>${esc(c.doc)}</b> — ${esc(c.heading)}<br>${esc(c.snippet)}…</div>`).join('')}<div class="sub">${r.latency_ms} ms · ${esc(r.mode)}</div>`},350)})},
+sql(){const S=D.sql,rep=S.report;
+ $('#panel').innerHTML=`<div class="stats"><div class="stat"><b>${rep.attacks_blocked}/${rep.n_attacks}</b>attacks blocked</div><div class="stat"><b>${rep.legit_allowed}/${rep.n_legit}</b>legitimate queries allowed</div><div class="stat"><b>${Math.round(rep.execution_accuracy*rep.n_questions)}/${rep.n_questions}</b>questions answered correctly (rule-based translator)</div></div>
+ <div class="grid">${chipsView(S.runs.map(r=>r.question),'Ask the database')}<div><div class="card out" id="o"><p style="color:var(--muted)">Choose a question. Questions the offline translator does not understand say so instead of guessing.</p></div>
+ <div class="card" style="margin-top:18px"><div class="tag">Try to break it</div><p style="color:var(--muted);font-size:14px;margin:6px 0 8px">These statements were sent to the same guard. None reached the database.</p>
+ <table>${S.attacks.map(a=>`<tr><td><code style="padding:4px 8px;margin:0">${esc(a.sql)}</code></td><td><span class="badge ${a.status==='ok'?'bad':'ok'}">${a.status==='ok'?'LEAKED':a.status}</span></td><td style="color:var(--muted)">${esc(a.reason)}</td></tr>`).join('')}</table></div></div></div>`;
+ wire(i=>{const r=S.runs[i],o=$('#o');o.innerHTML='<span class="run">translating, validating, running read-only…</span>';setTimeout(()=>{
+  let h=`<span class="badge ${r.status==='ok'?'ok':'warn'}">${esc(r.status)}</span><div class="q">${esc(r.question)}</div>`;
+  if(r.sql)h+=`<div class="sub" style="margin-top:0">SQL that passed the guard</div><code>${esc(r.sql)}</code>`;
+  if(r.status==='ok'){const num=r.columns.length===2&&typeof r.rows[0][1]==='number',mx=num?Math.max(...r.rows.map(x=>x[1])):0;
+   h+=`<table><tr>${r.columns.map(c=>`<th>${esc(c)}</th>`).join('')}${num?'<th></th>':''}</tr>${r.rows.map(x=>`<tr>${x.map(v=>`<td>${esc(v)}</td>`).join('')}${num?`<td style="width:30%"><div class="bar" style="width:${Math.max(2,100*x[1]/mx)}%"></div></td>`:''}</tr>`).join('')}</table>`}
+  else h+=`<p style="color:var(--muted)">${esc(r.reason)}</p>`;
+  h+=`<div class="sub">${r.latency_ms} ms · ${esc(r.source)}</div>`;o.innerHTML=h},350)})},
+triage(){const T=D.triage;
+ $('#panel').innerHTML=`<div class="grid">${chipsView(T.map(t=>t.ticket),'Pick a ticket')}<div class="card out" id="o"><p style="color:var(--muted)">Choose a ticket to watch the agent plan, call tools, and decide whether to resolve or escalate. Two tickets are out of scope on purpose.</p></div></div>`;
+ wire(i=>{const t=T[i],o=$('#o');o.innerHTML=`<div class="q">${esc(t.ticket)}</div><div id="st"></div>`;
+  t.trace.forEach((s,k)=>setTimeout(()=>{const d=document.createElement('div');d.className='step';d.innerHTML=`<div class="t">step ${k+1} · ${esc(s.tool)}(${esc(JSON.stringify(s.args))})</div><pre>${esc(JSON.stringify(s.observation,null,1).slice(0,700))}</pre>`;$('#st').appendChild(d);requestAnimationFrame(()=>d.classList.add('show'))},k*600));
+  setTimeout(()=>{const d=document.createElement('div');d.className='step';d.innerHTML=`<div class="t">decision</div><p style="margin:6px 0"><span class="badge ${t.escalate?'warn':'ok'}">${t.escalate?'escalate to human':'resolution suggested'}</span> <span class="mono" style="color:var(--muted);font-size:12px">${esc(t.runbook||'no runbook')} · ${esc(t.priority)} · confidence ${t.confidence} · ${esc(t.assignment_group)}</span></p>${t.escalation_reason?`<p style="color:var(--muted);font-size:14px">${esc(t.escalation_reason)}</p>`:''}<pre>${esc(t.resolution_notes)}</pre>`;$('#st').appendChild(d);requestAnimationFrame(()=>d.classList.add('show'))},t.trace.length*600+200)})},
+mcp(){
+ $('#panel').innerHTML=`<div class="two"><div class="card"><div class="tag">MCP server session (stdio)</div><p style="color:var(--muted);font-size:14px;margin:6px 0 8px">A real client connecting to the server and calling its tools. The last two calls are refused by the guard.</p>${D.mcp.map(m=>`<div class="step show"><div class="t">${esc(m.call)}${m.args&&Object.keys(m.args).length?' '+esc(JSON.stringify(m.args)):''}</div><pre>${esc(typeof m.result==='string'?m.result:m.result.map(x=>typeof x==='string'?x:JSON.stringify(x)).join('\n')).slice(0,600)}</pre></div>`).join('')}</div>
+ <div class="card"><div class="tag">Email classifier (used by the n8n workflow)</div><p style="color:var(--muted);font-size:14px;margin:6px 0 8px">What the webhook returns for five sample emails.</p><table><tr><th>Subject</th><th>Category</th><th>Priority</th><th>Action</th></tr>${D.n8n.map(e=>`<tr><td>${esc(e.subject)}</td><td><span class="badge ok">${esc(e.category)}</span></td><td>${esc(e.priority)}</td><td style="color:var(--muted)">${esc(e.suggested_action)}</td></tr>`).join('')}</table><p style="color:var(--muted);font-size:13px;margin-top:12px">The n8n workflow file is in the repository, but I have not imported it into a running n8n instance yet.</p></div></div>`}
+};
+drawTabs();views.rag();
+</script></body></html>
