@@ -1,0 +1,195 @@
+[
+ {
+  "q": "How many days of annual leave do full-time employees get?",
+  "doc": "leave_policy.md",
+  "expect": [
+   "24"
+  ]
+ },
+ {
+  "q": "How many unused leave days can I carry over?",
+  "doc": "leave_policy.md",
+  "expect": [
+   "8"
+  ]
+ },
+ {
+  "q": "When do I need a medical certificate for sick leave?",
+  "doc": "leave_policy.md",
+  "expect": [
+   "3 consecutive"
+  ]
+ },
+ {
+  "q": "How long is paid parental leave for primary caregivers?",
+  "doc": "leave_policy.md",
+  "expect": [
+   "26 weeks"
+  ]
+ },
+ {
+  "q": "Do I need approval for a 500 USD expense?",
+  "doc": "expense_policy.md",
+  "expect": [
+   "line manager"
+  ]
+ },
+ {
+  "q": "What is the hotel nightly cap in major cities?",
+  "doc": "expense_policy.md",
+  "expect": [
+   "180"
+  ]
+ },
+ {
+  "q": "How long do I have to submit an expense claim?",
+  "doc": "expense_policy.md",
+  "expect": [
+   "30 days"
+  ]
+ },
+ {
+  "q": "What is the daily meal allowance when travelling?",
+  "doc": "expense_policy.md",
+  "expect": [
+   "60"
+  ]
+ },
+ {
+  "q": "How long must passwords be?",
+  "doc": "it_security.md",
+  "expect": [
+   "14 characters"
+  ]
+ },
+ {
+  "q": "After how many minutes of inactivity do laptops lock?",
+  "doc": "it_security.md",
+  "expect": [
+   "5 minutes"
+  ]
+ },
+ {
+  "q": "Within what time must I report a lost device?",
+  "doc": "it_security.md",
+  "expect": [
+   "1 hour"
+  ]
+ },
+ {
+  "q": "How long are customer account records kept after closure?",
+  "doc": "data_retention.md",
+  "expect": [
+   "7 years"
+  ]
+ },
+ {
+  "q": "How many days are database backups retained?",
+  "doc": "data_retention.md",
+  "expect": [
+   "35 days"
+  ]
+ },
+ {
+  "q": "How quickly must a verified deletion request be completed?",
+  "doc": "data_retention.md",
+  "expect": [
+   "30 days"
+  ]
+ },
+ {
+  "q": "What is the acknowledgement time for a Severity 1 incident?",
+  "doc": "incident_response.md",
+  "expect": [
+   "15 minutes"
+  ]
+ },
+ {
+  "q": "When is the post-incident review held?",
+  "doc": "incident_response.md",
+  "expect": [
+   "5 working days"
+  ]
+ },
+ {
+  "q": "How long is the probation period?",
+  "doc": "onboarding.md",
+  "expect": [
+   "6 months"
+  ]
+ },
+ {
+  "q": "How many days per week can I work remotely?",
+  "doc": "onboarding.md",
+  "expect": [
+   "3 days"
+  ]
+ },
+ {
+  "q": "What is the yearly learning budget?",
+  "doc": "onboarding.md",
+  "expect": [
+   "1,200"
+  ]
+ },
+ {
+  "q": "How much time off do I get each year?",
+  "doc": "leave_policy.md",
+  "expect": [
+   "24"
+  ]
+ },
+ {
+  "q": "Is alcohol covered when I travel for work?",
+  "doc": "expense_policy.md",
+  "expect": [
+   "not reimbursable"
+  ]
+ },
+ {
+  "q": "Who coordinates the response during an outage?",
+  "doc": "incident_response.md",
+  "expect": [
+   "incident commander"
+  ]
+ },
+ {
+  "q": "Can I use a USB stick on my work laptop?",
+  "doc": "it_security.md",
+  "expect": [
+   "blocked"
+  ]
+ },
+ {
+  "q": "How soon will my manager respond to a leave request?",
+  "doc": "leave_policy.md",
+  "expect": [
+   "2 working days"
+  ]
+ },
+ {
+  "q": "What is the CEO's salary?",
+  "doc": null,
+  "expect": []
+ },
+ {
+  "q": "What is the office wifi password?",
+  "doc": null,
+  "expect": []
+ },
+ {
+  "q": "Does the company offer gym membership reimbursement?",
+  "doc": null,
+  "expect": []
+ },
+ {
+  "q": "What is the dress code policy?",
+  "doc": null,
+  "expect": []
+ },
+ {
+  "q": "Which cloud provider hosts the production database?",
+  "doc": null,
+  "expect": []
+ }
+]

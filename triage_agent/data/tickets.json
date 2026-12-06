@@ -1,0 +1,104 @@
+[
+ {
+  "id": "INC1001",
+  "summary": "Nightly sales load failed: source file not found on SFTP",
+  "runbook": "RB-001",
+  "resolution": "Upstream delivered late; re-ran failed stage after file landed."
+ },
+ {
+  "id": "INC1002",
+  "summary": "Customer feed job stopped, input file missing in S3 bucket",
+  "runbook": "RB-001",
+  "resolution": "File arrived 40 minutes late; reran stage."
+ },
+ {
+  "id": "INC1003",
+  "summary": "Inventory job aborted because expected extract was not delivered",
+  "runbook": "RB-001",
+  "resolution": "Source team resent the extract; reran load."
+ },
+ {
+  "id": "INC1004",
+  "summary": "Query timed out on warehouse during month end load",
+  "runbook": "RB-002",
+  "resolution": "Cancelled runaway query and re-ran off peak."
+ },
+ {
+  "id": "INC1005",
+  "summary": "Job queued for an hour waiting for warehouse compute",
+  "runbook": "RB-002",
+  "resolution": "Queue cleared after a long query was cancelled."
+ },
+ {
+  "id": "INC1006",
+  "summary": "Load job exceeded time limit on warehouse",
+  "runbook": "RB-002",
+  "resolution": "Resized warehouse for the window; raised tuning change."
+ },
+ {
+  "id": "INC1007",
+  "summary": "Row counts differ between source table and target after load",
+  "runbook": "RB-003",
+  "resolution": "Duplicate keys found; reloaded partition."
+ },
+ {
+  "id": "INC1008",
+  "summary": "Data mismatch: target has fewer rows than source",
+  "runbook": "RB-003",
+  "resolution": "Rejected rows due to a bad date format; fixed and reloaded."
+ },
+ {
+  "id": "INC1009",
+  "summary": "Quality check failed for record count variance",
+  "runbook": "RB-003",
+  "resolution": "Late-arriving rows; reran the check."
+ },
+ {
+  "id": "INC1010",
+  "summary": "Scheduled report build failed on Jenkins",
+  "runbook": "RB-004",
+  "resolution": "Database connection blip; retried successfully."
+ },
+ {
+  "id": "INC1011",
+  "summary": "Daily report job red in Jenkins, credential expired",
+  "runbook": "RB-004",
+  "resolution": "Rotated the credential and re-ran."
+ },
+ {
+  "id": "INC1012",
+  "summary": "Report generation pipeline failed at the export step",
+  "runbook": "RB-004",
+  "resolution": "Retried after confirming the database was up."
+ },
+ {
+  "id": "INC1013",
+  "summary": "User gets permission denied on the dashboard",
+  "runbook": "RB-005",
+  "resolution": "Routed to access management with manager approval."
+ },
+ {
+  "id": "INC1014",
+  "summary": "Need access to the reporting schema, access denied",
+  "runbook": "RB-005",
+  "resolution": "Access team granted read role after approval."
+ },
+ {
+  "id": "INC1015",
+  "summary": "Dashboard API returns 500 errors for all users",
+  "runbook": "RB-006",
+  "resolution": "Restarted container; memory leak ticket raised."
+ },
+ {
+  "id": "INC1016",
+  "summary": "Dashboard loads slowly then shows server error",
+  "runbook": "RB-006",
+  "resolution": "Rolled back to previous release."
+ },
+ {
+  "id": "INC1017",
+  "summary": "Phishing email reported, user clicked the link",
+  "runbook": "RB-007",
+  "resolution": "Escalated to security operations."
+ }
+]

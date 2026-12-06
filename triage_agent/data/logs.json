@@ -1,0 +1,31 @@
+{
+ "JOB-1042": [
+  "02:10:01 INFO stage=extract start",
+  "02:10:03 ERROR stage=extract SRC_FILE_MISSING path=/inbound/sales_20261130.csv not found",
+  "02:10:03 INFO job aborted"
+ ],
+ "JOB-2210": [
+  "02:35:12 INFO stage=transform start",
+  "02:40:12 ERROR stage=transform WH_TIMEOUT statement exceeded 300s",
+  "02:40:13 INFO job aborted"
+ ],
+ "JOB-3305": [
+  "03:01:00 INFO stage=load rows_in=120400",
+  "03:05:09 WARN DQ_ROWCOUNT_MISMATCH source=120400 target=119882",
+  "03:05:10 INFO job finished with warnings"
+ ],
+ "JOB-4120": [
+  "06:00:02 INFO build 881 started",
+  "06:00:40 ERROR step=export JENKINS_BUILD_FAIL database connection refused",
+  "06:00:41 INFO build failed"
+ ],
+ "JOB-5001": [
+  "01:25:00 INFO stage=load start",
+  "01:30:00 ERROR WH_TIMEOUT queued 25 minutes waiting for compute",
+  "01:30:01 INFO job aborted"
+ ],
+ "JOB-6002": [
+  "04:00:00 INFO start",
+  "04:02:10 INFO success"
+ ]
+}

@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guarded text-to-SQL analyst</title>
+<style>
+body{margin:0;background:#0b0c0e;color:#eceee8;font:15px/1.5 system-ui,Segoe UI,sans-serif}
+main{max-width:900px;margin:0 auto;padding:28px 18px}
+h1{margin:0 0 4px;font-size:26px}.muted{color:#8e949c}
+form{display:flex;gap:8px;margin:16px 0}
+input{flex:1;padding:12px;border-radius:10px;border:1px solid #23272d;background:#121418;color:inherit;font:inherit}
+button{padding:12px 16px;border:0;border-radius:10px;background:#c6f432;color:#10140a;font-weight:600;cursor:pointer}
+.card{background:#121418;border:1px solid #23272d;border-radius:14px;padding:14px;margin:12px 0;overflow:auto}
+.blocked{border-color:#d9534f}.tag{font:12px monospace;text-transform:uppercase;color:#c6f432}.blocked .tag{color:#ff8a80}
+code{display:block;background:#0b0c0e;padding:10px;border-radius:8px;font-size:12.5px;margin:8px 0;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #23272d;padding:6px 8px;text-align:left}
+.bar{height:8px;background:#c6f432;border-radius:4px}
+details{margin-top:14px}
+</style></head><body><main>
+<h1>Guarded text-to-SQL analyst</h1><div class="muted" id="meta"></div>
+<form id="f"><input id="q" placeholder="e.g. Top 5 products by revenue" required><button>Ask</button></form>
+<details><summary class="muted">Try your own SQL against the same guard</summary>
+<form id="g"><input id="s" placeholder="SELECT email FROM customers"><button>Run</button></form></details>
+<div id="out"></div>
+<script>
+const out=document.getElementById('out'),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+fetch('/api/health').then(r=>r.json()).then(h=>meta.textContent='mode: '+h.mode+' · read-only SQLite · email column blocked');
+function show(r){
+ const d=document.createElement('div');d.className='card '+(r.status==='ok'?'':'blocked');
+ let h=`<div class="tag">${r.status}${r.reason?' — '+esc(r.reason):''}</div><b>${esc(r.question)}</b>`;
+ if(r.sql)h+=`<code>${esc(r.sql)}</code>`;
+ if(r.status==='ok'){
+  const num=r.columns.length===2&&typeof r.rows[0]?.[1]==='number';
+  const max=num?Math.max(...r.rows.map(x=>x[1])):0;
+  h+='<table><tr>'+r.columns.map(c=>`<th>${esc(c)}</th>`).join('')+(num?'<th></th>':'')+'</tr>'+
+   r.rows.slice(0,30).map(x=>'<tr>'+x.map(v=>`<td>${esc(v)}</td>`).join('')+(num?`<td style="width:30%"><div class="bar" style="width:${Math.max(2,100*x[1]/max)}%"></div></td>`:'')+'</tr>').join('')+'</table>';
+ }
+ h+=`<div class="muted" style="font-size:12px">${r.latency_ms} ms · ${r.source}</div>`;d.innerHTML=h;out.prepend(d)}
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+f.onsubmit=async e=>{e.preventDefault();show(await post('/api/ask',{question:q.value}))};
+g.onsubmit=async e=>{e.preventDefault();show(await post('/api/sql',{sql:s.value}))};
+</script></main></body></html>

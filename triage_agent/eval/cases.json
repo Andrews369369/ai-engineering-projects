@@ -1,0 +1,14 @@
+[
+ {"t": "Nightly sales load JOB-1042 failed, source file not found on SFTP", "rb": "RB-001", "esc": false},
+ {"t": "JOB-2210 timed out on the warehouse during transform", "rb": "RB-002", "esc": false},
+ {"t": "Row counts differ between source and target for JOB-3305", "rb": "RB-003", "esc": false},
+ {"t": "Daily report build failed on Jenkins, JOB-4120", "rb": "RB-004", "esc": false},
+ {"t": "JOB-5001 waited 25 minutes for compute and aborted", "rb": "RB-002", "esc": false},
+ {"t": "A user gets permission denied opening the BIPS dashboard", "rb": "RB-005", "esc": true},
+ {"t": "Dashboard API returns 500 errors for everyone", "rb": "RB-006", "esc": false},
+ {"t": "I think I got a phishing email and I clicked the link", "rb": "RB-007", "esc": true},
+ {"t": "The office printer on floor 3 is jammed", "rb": null, "esc": true},
+ {"t": "Please order me a new monitor", "rb": null, "esc": true},
+ {"t": "Extract file for customer feed is missing from the S3 bucket", "rb": "RB-001", "esc": false},
+ {"t": "Target table has fewer rows than source after the load", "rb": "RB-003", "esc": false}
+]

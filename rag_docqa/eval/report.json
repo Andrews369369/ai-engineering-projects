@@ -1,0 +1,63 @@
+{
+  "mode": "offline",
+  "n_answerable": 24,
+  "n_unanswerable": 5,
+  "retrieval_hit_at_3": 1.0,
+  "answer_correct": 0.75,
+  "citation_correct": 0.8333333333333334,
+  "abstain_correct": 1.0,
+  "latency_ms_p50": 0.98,
+  "latency_ms_p95": 1.36,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "failures": [
+    [
+      "Within what time must I report a lost device?",
+      "answerable",
+      true,
+      false,
+      false,
+      "I couldn't find this in the documents, so I'm passing it to a human teammate."
+    ],
+    [
+      "How much time off do I get each year?",
+      "answerable",
+      true,
+      false,
+      false,
+      "I couldn't find this in the documents, so I'm passing it to a human teammate."
+    ],
+    [
+      "Is alcohol covered when I travel for work?",
+      "answerable",
+      true,
+      false,
+      false,
+      "I couldn't find this in the documents, so I'm passing it to a human teammate."
+    ],
+    [
+      "Who coordinates the response during an outage?",
+      "answerable",
+      true,
+      false,
+      false,
+      "I couldn't find this in the documents, so I'm passing it to a human teammate."
+    ],
+    [
+      "Can I use a USB stick on my work laptop?",
+      "answerable",
+      true,
+      false,
+      true,
+      "Company laptops must use full-disk encryption and lock automatically after 5 minutes of in"
+    ],
+    [
+      "How soon will my manager respond to a leave request?",
+      "answerable",
+      true,
+      false,
+      true,
+      "Submit leave requests in the HR portal at least 5 working days in advance for absences lon"
+    ]
+  ]
+}

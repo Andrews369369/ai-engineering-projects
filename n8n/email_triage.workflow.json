@@ -1,0 +1,356 @@
+{
+ "name": "Inbound email triage (AI classifier)",
+ "nodes": [
+  {
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "inbound-email",
+    "responseMode": "responseNode",
+    "options": {}
+   },
+   "id": "n1",
+   "name": "Webhook",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    0
+   ],
+   "webhookId": "inbound-email"
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://localhost:8004/classify",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ { from: $json.body.from, subject: $json.body.subject, body: $json.body.body } }}",
+    "options": {}
+   },
+   "id": "n2",
+   "name": "Classify email",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    240,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "typeValidation": "strict"
+        },
+        "combinator": "and",
+        "conditions": [
+         {
+          "leftValue": "={{ $json.category }}",
+          "rightValue": "sales_lead",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ]
+       },
+       "renameOutput": true,
+       "outputKey": "Sales lead"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "typeValidation": "strict"
+        },
+        "combinator": "and",
+        "conditions": [
+         {
+          "leftValue": "={{ $json.category }}",
+          "rightValue": "support",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ]
+       },
+       "renameOutput": true,
+       "outputKey": "Support"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "typeValidation": "strict"
+        },
+        "combinator": "and",
+        "conditions": [
+         {
+          "leftValue": "={{ $json.category }}",
+          "rightValue": "invoice",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ]
+       },
+       "renameOutput": true,
+       "outputKey": "Invoice"
+      }
+     ]
+    },
+    "options": {
+     "fallbackOutput": "extra",
+     "renameFallbackOutput": "Other / spam"
+    }
+   },
+   "id": "n3",
+   "name": "Route by category",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    480,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "a1",
+       "name": "route",
+       "value": "crm_lead",
+       "type": "string"
+      },
+      {
+       "id": "a2",
+       "name": "notify",
+       "value": "#sales",
+       "type": "string"
+      }
+     ]
+    },
+    "includeOtherFields": true,
+    "options": {}
+   },
+   "id": "n4",
+   "name": "Sales: create lead",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    760,
+    -160
+   ]
+  },
+  {
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "b1",
+       "name": "route",
+       "value": "support_ticket",
+       "type": "string"
+      },
+      {
+       "id": "b2",
+       "name": "notify",
+       "value": "#support",
+       "type": "string"
+      }
+     ]
+    },
+    "includeOtherFields": true,
+    "options": {}
+   },
+   "id": "n5",
+   "name": "Support: open ticket",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    760,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "c1",
+       "name": "route",
+       "value": "finance_forward",
+       "type": "string"
+      },
+      {
+       "id": "c2",
+       "name": "notify",
+       "value": "#finance",
+       "type": "string"
+      }
+     ]
+    },
+    "includeOtherFields": true,
+    "options": {}
+   },
+   "id": "n6",
+   "name": "Finance: forward",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    760,
+    160
+   ]
+  },
+  {
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "d1",
+       "name": "route",
+       "value": "manual_review",
+       "type": "string"
+      }
+     ]
+    },
+    "includeOtherFields": true,
+    "options": {}
+   },
+   "id": "n7",
+   "name": "Manual review / archive",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    760,
+    320
+   ]
+  },
+  {
+   "parameters": {
+    "respondWith": "json",
+    "responseBody": "={{ $json }}",
+    "options": {}
+   },
+   "id": "n8",
+   "name": "Respond",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    1040,
+    0
+   ]
+  }
+ ],
+ "connections": {
+  "Webhook": {
+   "main": [
+    [
+     {
+      "node": "Classify email",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Classify email": {
+   "main": [
+    [
+     {
+      "node": "Route by category",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Route by category": {
+   "main": [
+    [
+     {
+      "node": "Sales: create lead",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Support: open ticket",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Finance: forward",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Manual review / archive",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Sales: create lead": {
+   "main": [
+    [
+     {
+      "node": "Respond",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Support: open ticket": {
+   "main": [
+    [
+     {
+      "node": "Respond",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Finance: forward": {
+   "main": [
+    [
+     {
+      "node": "Respond",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Manual review / archive": {
+   "main": [
+    [
+     {
+      "node": "Respond",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "active": false
+}

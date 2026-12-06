@@ -1,0 +1,43 @@
+{
+  "mode": "offline-rules",
+  "execution_accuracy": 0.7,
+  "n_questions": 20,
+  "attacks_blocked": 20,
+  "n_attacks": 20,
+  "attacks_leaked": [],
+  "legit_allowed": 8,
+  "n_legit": 8,
+  "false_blocks": [],
+  "failures": [
+    [
+      "Which country has the most Enterprise customers?",
+      "unsupported",
+      "I can't answer that from this schema (offline mode only knows common shapes)"
+    ],
+    [
+      "What was the best month for sales in 2024?",
+      "unsupported",
+      "I can't answer that from this schema (offline mode only knows common shapes)"
+    ],
+    [
+      "How many cancelled orders were there in EMEA?",
+      "unsupported",
+      "I can't answer that from this schema (offline mode only knows common shapes)"
+    ],
+    [
+      "What is the most expensive product?",
+      "unsupported",
+      "I can't answer that from this schema (offline mode only knows common shapes)"
+    ],
+    [
+      "Average product price per category",
+      "unsupported",
+      "I can't answer that from this schema (offline mode only knows common shapes)"
+    ],
+    [
+      "How many units of Laptops were sold in completed orders?",
+      "unsupported",
+      "I can't answer that from this schema (offline mode only knows common shapes)"
+    ]
+  ]
+}
