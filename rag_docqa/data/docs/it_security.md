@@ -10,4 +10,4 @@ Multi-factor authentication is mandatory for email, VPN and the admin consoles. 
 Company laptops must use full-disk encryption and lock automatically after 5 minutes of inactivity. Personal devices may only access company email through the managed mobile app. USB storage devices are blocked by default.
 
 ## Reporting incidents
-Report lost devices or suspected phishing to the security team at security@northwind.example within 1 hour of noticing. The security hotline is open 24 hours a day.
+Report lost devices or suspected phishing to the security team at security@halden.example within 1 hour of noticing. The security hotline is open 24 hours a day.
